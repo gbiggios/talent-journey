@@ -12,6 +12,8 @@ urlpatterns = [
     path("estudiantes/", include("talent.catalogos.estudiantes")),
     path("talleres/", include("talent.catalogos.talleres")),
     path("mis-talleres/", include("talent.catalogos.mis_talleres")),
+    path("calendario/", include("talent.clases.calendario")),
+    path("clases/", include("talent.clases.clases")),
 ]
 
 handler403 = "talent.core.views.error_403"

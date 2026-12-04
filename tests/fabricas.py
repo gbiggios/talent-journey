@@ -1,10 +1,11 @@
 """Fábricas de datos de dominio para las pruebas (solo datos sintéticos, FR-027)."""
 
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 
 from django.utils import timezone
 
 from talent.catalogos.models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller
+from talent.clases.models import Asistencia, Clase, PeriodoSinClases
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Membresia
 
@@ -18,10 +19,13 @@ def _n():
     return _contador["n"]
 
 
-def crear_anio(colegio, anio=2026, estado=AnioEscolar.Estado.ACTIVO):
+def crear_anio(colegio, anio=2026, estado=AnioEscolar.Estado.ACTIVO, inicio=None, termino=None):
     with en_colegio(colegio):
         return AnioEscolar.objects.create(
-            anio=anio, inicio=date(anio, 3, 1), termino=date(anio, 12, 15), estado=estado
+            anio=anio,
+            inicio=inicio or date(anio, 3, 1),
+            termino=termino or date(anio, 12, 15),
+            estado=estado,
         )
 
 
@@ -57,9 +61,12 @@ def crear_taller(colegio, anio=None, nombre=None, sala=None, docente=None, cupo=
         return taller
 
 
-def inscribir(taller, estudiante):
+def inscribir(taller, estudiante, alta=None):
+    """`alta`: fecha de inscripción (por defecto, el inicio del año del taller)."""
+    alta = alta or taller.anio.inicio
+    momento = timezone.make_aware(datetime.combine(alta, time(9, 0)))
     with en_colegio(taller.colegio):
-        return Inscripcion.objects.create(taller=taller, estudiante=estudiante, alta=timezone.now())
+        return Inscripcion.objects.create(taller=taller, estudiante=estudiante, alta=momento)
 
 
 def taller_completo(colegio):
@@ -68,3 +75,59 @@ def taller_completo(colegio):
         anio = AnioEscolar.objects.filter(estado=AnioEscolar.Estado.ACTIVO).first()
     anio = anio or crear_anio(colegio)
     return crear_taller(colegio, anio=anio, bloques=[(1, "16:00", "17:00")])
+
+
+# --- Spec 004 ---------------------------------------------------------------------------------------------
+
+
+def hoy():
+    return timezone.localdate()
+
+
+def crear_anio_en_curso(colegio, estado=AnioEscolar.Estado.ACTIVO):
+    """Año que contiene hoy: "pasado" y "futuro" no dependen del día en que corren las pruebas."""
+    return crear_anio(
+        colegio,
+        anio=hoy().year,
+        estado=estado,
+        inicio=hoy() - timedelta(days=120),
+        termino=hoy() + timedelta(days=120),
+    )
+
+
+def crear_clase(taller, fecha=None, inicio="16:00", fin="17:00", suspendida=False):
+    with en_colegio(taller.colegio):
+        return Clase.objects.create(
+            taller=taller,
+            fecha=fecha or hoy(),
+            inicio=time.fromisoformat(inicio),
+            fin=time.fromisoformat(fin),
+            suspendida=suspendida,
+            motivo_suspension=Clase.Motivo.OTRO if suspendida else "",
+        )
+
+
+def registrar(clase, estudiante, presente=True, motivo="", nota=None, por=None):
+    with en_colegio(clase.colegio):
+        por = por or clase.taller.docente.usuario
+        return Asistencia.objects.create(
+            clase=clase,
+            estudiante=estudiante,
+            presente=presente,
+            motivo="" if presente else (motivo or Asistencia.Motivo.SIN_INFORMAR),
+            nota=nota,
+            registrada_por=por,
+        )
+
+
+def crear_periodo(anio, desde, hasta=None, descripcion="Feriado"):
+    with en_colegio(anio.colegio):
+        return PeriodoSinClases.objects.create(
+            anio=anio, desde=desde, hasta=hasta or desde, descripcion=descripcion
+        )
+
+
+def clase_completa(colegio):
+    """Taller con horario y una clase en una fecha pasada del año (para la matriz)."""
+    taller = taller_completo(colegio)
+    return crear_clase(taller, fecha=taller.anio.inicio + timedelta(days=1))

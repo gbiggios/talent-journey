@@ -23,7 +23,9 @@ uv run python manage.py runserver
 | `monitor@ejemplo.cl` | Docente en ambos colegios |
 
 `datos_demo` también crea, en cada colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (sin
-RUT ni correo, D30). Es idempotente: si el colegio ya tiene años, no toca sus catálogos.
+RUT ni correo, D30), sus feriados y vacaciones, todas las clases del año y la asistencia de las clases pasadas
+(la última semana queda pendiente, para probar "Pasar lista"). Es idempotente: si el colegio ya tiene años no toca
+sus catálogos, y si ya tiene clases no toca su calendario.
 
 **Operador de plataforma:** se crea a mano con
 `uv run python manage.py createsuperuser`. Entra en `http://127.0.0.1:8000/<ADMIN_URL>/`.

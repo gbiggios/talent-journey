@@ -2,6 +2,51 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-04 — Spec 004 (v2): Clases y asistencia ✅
+
+Spec: [`specs/004-clases-asistencia/`](../specs/004-clases-asistencia/spec.md). Aplica el §3 del plan de
+seguridad al motivo de inasistencia.
+
+**Hecho**
+- **Calendario** (D32): períodos sin clases por año (feriados, vacaciones); registrar uno suspende las clases de
+  esas fechas que aún no tienen asistencia.
+- **Clases** (D33, D35):
+  - generar desde el horario, por taller o para todos los talleres del año, sin feriados y sin duplicar, con un
+    resumen de lo creado y lo omitido;
+  - clase extra con detección de choques de sala y de docente ese día (el mensaje nombra el taller);
+  - editar fecha y hora, suspender con motivo (una sola vez), reactivar y eliminar, solo si no tiene asistencia;
+  - listas ordenadas por fecha, en formato dd-mm-aaaa y con estado (programada, suspendida, con asistencia o
+    pendiente de registrar).
+- **Asistencia** (D34, D36):
+  - nómina vigente a la fecha de la clase, más quien ya tiene registro;
+  - presentes por defecto; motivo por categoría y nota cifrada con aviso;
+  - solo se escriben las filas que cambian (no se borran motivos, A-07);
+  - la registran la administradora y el docente responsable, desde "Mis talleres" (otro docente → 404 auditado);
+  - no en clases futuras, suspendidas ni de años cerrados.
+- **Resumen por taller:** porcentaje por estudiante y del taller solo sobre asistencias registradas, y clases
+  pendientes aparte.
+- Auditoría de todo lo anterior con UUID y cantidades; `datos_demo` con feriados, clases del año y asistencia.
+
+**Verificado**
+- **246 pruebas** pytest. La matriz de aislamiento suma 13 rutas nuevas y la app `clases` entra al contrato
+  automático. Se comprueba en la tabla que la nota no queda en claro.
+- **Mutación:**
+  - sin el filtro de fecha de alta en la nómina, falla 1 prueba;
+  - sin el control de año cerrado al pasar lista, falla 1.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 18/18 checks y 0 violaciones de CSP. Cubre:
+  - feriado que suspende una clase y generar sin duplicar;
+  - estados, suspender, reactivar, clase extra y choque del docente;
+  - clase con asistencia sin acciones;
+  - el docente pasa lista desde "Mis talleres" y la ausencia y el motivo se conservan;
+  - resumen; 404 en un taller ajeno y 403 en la gestión de clases.
+
+  Capturas `23`–`27` en `build/capturas/`.
+
+**Pendiente**
+- Reinscribir reemplaza la fecha de alta (D34).
+- Planificación y bitácora (spec 005).
+
 ## 2026-12-04 — Spec 003 (v2): Año escolar y catálogos ✅
 
 Spec: [`specs/003-anio-catalogos/`](../specs/003-anio-catalogos/spec.md). Primeros datos de estudiantes (NNA):

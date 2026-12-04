@@ -3,12 +3,17 @@
 Solo sus talleres y, de sus inscritos, nombre y curso.
 """
 
+from datetime import timedelta
+
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import render
 from django.urls import path
+from django.utils import timezone
 
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
+from talent.clases.services.clases import con_estado
 from talent.colegios.permisos import obtener_del_colegio_o_404, requiere_rol
 
 from .models import Taller
@@ -45,7 +50,15 @@ def detalle(request, pk):
         .order_by("estudiante__apellidos", "estudiante__nombres")
         .values("estudiante__nombres", "estudiante__apellidos", "estudiante__curso")
     )
-    return render(request, "catalogos/mis_talleres/detalle.html", {"taller": taller, "inscritos": inscritos})
+    # Las clases hasta una semana adelante, de la más nueva a la más antigua (A-44).
+    hasta = timezone.localdate() + timedelta(days=7)
+    clases = con_estado(taller.clases.filter(fecha__lte=hasta).order_by("-fecha", "-inicio"))
+    pagina = Paginator(clases, 10).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "catalogos/mis_talleres/detalle.html",
+        {"taller": taller, "inscritos": inscritos, "clases": pagina},
+    )
 
 
 app_name = "mis_talleres"

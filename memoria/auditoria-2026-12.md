@@ -12,12 +12,12 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Rotos: flujos que no se pueden completar desde la UI
 
-- **A-01 · Crear clases es imposible.** Los botones de `admin/clases.html:11-12` abren `#crearClaseModal` y
+- ✅ *(v2, spec 004)* **A-01 · Crear clases es imposible.** Los botones de `admin/clases.html:11-12` abren `#crearClaseModal` y
   `#crearMultipleClasesModal`, que no existen. Además `gestion_clases.py:41` guarda `fecha` como string → 500 en
   SQLite ("SQLite Date type only accepts Python date objects").
 - ✅ *(v2, spec 003)* **A-02 · Crear taller siempre da 500.** `Taller.objetivo_general` es NOT NULL y ni el modal ni
   `gestion_talleres.py:30` lo envían.
-- **A-03 · El docente no puede pasar lista en una clase nueva.** `user/docente_clases.py:19` solo lista y actualiza
+- ✅ *(v2, spec 004)* **A-03 · El docente no puede pasar lista en una clase nueva.** `user/docente_clases.py:19` solo lista y actualiza
   filas `AsistenciaEstudiante` existentes; una clase creada por el admin no tiene ninguna (0 casillas). Un alumno
   inscrito después tampoco aparece en clases ya creadas. Fix: armar la lista desde `EstudianteTaller` y hacer upsert
   por (clase, estudiante), como `take_attendance` del admin.
@@ -27,7 +27,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   del form, pero el modal no los envía → 400.
 - **A-06 · Dos vocabularios de estado.** Plantillas: "Planificada"; `PlanificacionForm` y BD: "Planificado". Al editar,
   el select queda sin opción, `estado` llega vacío → IntegrityError → 500. Crear guarda "Planificada".
-- **A-07 · Guardar el Historial de Asistencia borra todas las justificaciones** (la plantilla no tiene esos campos)
+- ✅ *(v2, spec 004)* **A-07 · Guardar el Historial de Asistencia borra todas las justificaciones** (la plantilla no tiene esos campos)
   y crea registros "ausente" en clases futuras y suspendidas (`historial_asistencia.py:43,51`).
 - **A-08 · Eliminar docente da 500** (`gestion_docentes.py:113`, endpoint sin prefijo `admin.`) después de borrar;
   su `User` queda vivo con `id_docente=None` y sigue entrando a `/docente`.
@@ -50,7 +50,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   crear docente hace dos commits (si falla el segundo queda docente sin usuario y se muestra el SQL crudo).
 - ✅ *(v2, spec 003)* **A-15 · Asignaciones sin validar**: `taller_id` o estudiantes inexistentes crean huérfanos que luego dan 500 en
   `load_students`; no avisa choque de horario (mismo alumno en dos talleres a la misma hora).
-- **A-16 · "Crear múltiples clases" sin validar**: duplica clases si se repite el rango; día fuera de la lista → 500;
+- ✅ *(v2, spec 004)* **A-16 · "Crear múltiples clases" sin validar**: duplica clases si se repite el rango; día fuera de la lista → 500;
   fin < inicio no avisa; acepta un día distinto al horario del taller; sin mensaje de éxito.
 - ✅ *(v2, spec 002)* **A-17 · Perfiles aceptan usuario/clave vacíos**; no se puede vincular un perfil a un docente; un usuario sin
   rol entra a `/docente`.
@@ -71,16 +71,16 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Clases, asistencia y reportes
 
-- **A-40 · El % de asistencia incluye clases suspendidas y futuras**; `ausentes = inscritos actuales − presentes`
+- ✅ *(v2, spec 004)* **A-40 · El % de asistencia incluye clases suspendidas y futuras**; `ausentes = inscritos actuales − presentes`
   cuenta a quien no tiene registro o se inscribió después (dashboard, historial, informe).
-- **A-41 · Suspensión a medias**: se puede suspender varias veces (reenvía correos), no se ve en las listas (admin ni
+- ✅ *(v2, spec 004)* **A-41 · Suspensión a medias**: se puede suspender varias veces (reenvía correos), no se ve en las listas (admin ni
   docente), se puede pasar lista en una clase suspendida, no hay reactivar.
-- **A-42 · Ciclo de vida de clase incompleto**: no hay editar fecha ni eliminar; `take_attendance` del admin no tiene
+- ✅ *(v2, spec 004)* **A-42 · Ciclo de vida de clase incompleto**: no hay editar fecha ni eliminar; `take_attendance` del admin no tiene
   ningún enlace en la UI.
-- **A-43 · Justificación del docente** solo aparece si el alumno ya estaba ausente al cargar la página.
-- **A-44 · Lista de clases del docente** sin orden, con `clase.nombre` inexistente, sin paginar ni indicar si tiene
+- ✅ *(v2, spec 004)* **A-43 · Justificación del docente** solo aparece si el alumno ya estaba ausente al cargar la página.
+- ✅ *(v2, spec 004)* **A-44 · Lista de clases del docente** sin orden, con `clase.nombre` inexistente, sin paginar ni indicar si tiene
   asistencia/bitácora.
-- **A-45 · Historial**: columnas sin ordenar y en ISO; desasignar a un alumno lo saca del historial pero sigue
+- ✅ *(v2, spec 004)* **A-45 · Historial**: columnas sin ordenar y en ISO; desasignar a un alumno lo saca del historial pero sigue
   contando en el informe general.
 - **A-46 · Planificaciones admin**: con los 10 meses creados muestra "Crear Planificación para None"; `puede_crear`
   es código muerto; el form se mete en la URL de redirección.
@@ -125,4 +125,4 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   exportar su asistencia/bitácora, ver su perfil.
 - **F-08 · Cuentas**: recuperar clave por correo, admin resetea la clave de un docente.
 - **F-09 · Planificación**: elegir el mes (no "el siguiente" forzado), borrar, comentario/aprobación del admin.
-- **F-10 · Generar clases según el horario del taller** y considerar feriados.
+- ✅ *(v2, spec 004)* **F-10 · Generar clases según el horario del taller** y considerar feriados.

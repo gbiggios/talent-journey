@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Clase de {{ clase.taller }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">{{ clase.taller.nombre }}: <span class="text-capitalize">{{ clase.fecha|date:"l" }}</span> {{ clase.fecha|date:"d-m-Y" }}</h1>
+<p class="mb-3">{{ clase.inicio|time:"H:i" }}–{{ clase.fin|time:"H:i" }} · {% with c=clase %}<span class="badge {{ c.estado_css }}">{{ c.estado }}{% if c.suspendida %}: {{ c.get_motivo_suspension_display|lower }}{% endif %}</span>{% endwith %}</p>
+{% if cerrado %}<div class="alert alert-secondary">El año {{ clase.taller.anio }} está cerrado: solo consulta.</div>
+{% elif clase.estado_clave == "registrada" %}<div class="alert alert-info">La clase ya tiene asistencia: ya ocurrió y no se puede mover, suspender ni eliminar.</div>{% endif %}
+{% if form.non_field_errors and not editable %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{% if clase.estado_clave == "registrada" or clase.estado_clave == "pendiente" %}<p><a class="btn btn-sm btn-outline-primary" href="{% url 'clases:asistencia' clase.pk %}">{% if clase.estado_clave == "registrada" %}Ver asistencia{% else %}Pasar lista{% endif %}</a></p>{% endif %}
+
+{% if editable %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Cambiar fecha u hora</h2>
+    <form method="post" class="row g-2" novalidate>
+      {% csrf_token %}
+      <div class="col-12">{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}</div>
+      <div class="col-sm-4">{% include "_campo.html" with campo=form.fecha tipo="date" %}</div>
+      <div class="col-sm-4">{% include "_campo.html" with campo=form.inicio tipo="time" %}</div>
+      <div class="col-sm-4">{% include "_campo.html" with campo=form.fin tipo="time" %}</div>
+      <div class="col-12"><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    {% if clase.suspendida %}
+      <h2 class="h5">Reactivar</h2>
+      <p class="small text-body-secondary">La clase vuelve a quedar programada.</p>
+      <form method="post" action="{% url 'clases:reactivar' clase.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">Reactivar clase</button></form>
+    {% else %}
+      <h2 class="h5">Suspender</h2>
+      <form method="post" action="{% url 'clases:suspender' clase.pk %}" class="d-flex gap-2 align-items-end">
+        {% csrf_token %}
+        <div class="flex-grow-1">{% include "_campo.html" with campo=suspender_form.motivo tipo="select" %}</div>
+        <div class="mb-3"><button type="submit" class="btn btn-outline-warning">Suspender</button></div>
+      </form>
+    {% endif %}
+    <h2 class="h5 mt-4">Eliminar</h2>
+    <p class="small text-body-secondary">Solo para una clase creada por error. Si la clase no se hará, mejor suspéndela.</p>
+    <form method="post" action="{% url 'clases:eliminar' clase.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Eliminar clase</button></form>
+  </div>
+</div>
+{% endif %}
+<a class="btn btn-link px-0 mt-3" href="{% url 'clases:taller' clase.taller_id %}">← Volver a las clases</a>
+{% endblock %}

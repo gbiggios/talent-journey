@@ -1,14 +1,15 @@
 """Datos de demostración 100 % sintéticos (FR-027, plan §2.7). Nunca usar con personas reales.
 
 Crea dos colegios ficticios, un administrador y un docente en cada uno, un monitor con membresía en ambos,
-algunas salas y, por colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (spec 003).
+algunas salas y, por colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (spec 003),
+sus feriados y vacaciones, las clases del año y la asistencia de las clases pasadas (spec 004).
 Los correos usan el dominio reservado ejemplo.cl. Los estudiantes no llevan RUT ni correo: un RUT
 "inventado" podría ser el de una persona real.
 """
 
 import os
 import secrets
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
@@ -16,6 +17,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from talent.catalogos.models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller
+from talent.clases.models import Asistencia, Clase, PeriodoSinClases
+from talent.clases.services.asistencia import nomina
+from talent.clases.services.clases import dias_sin_clases, generar_en_rango
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Colegio, Membresia
 
@@ -99,6 +103,18 @@ NOMBRES = [
 APELLIDOS = ["Soto", "Muñoz", "Rojas", "Díaz", "Pérez", "Contreras", "Silva", "Morales", "Araya", "Espinoza"]
 CURSOS = ["5°A", "5°B", "6°A", "7°B"]
 ESTUDIANTES_POR_COLEGIO = {"Colegio Los Aromos": 24, "Colegio Altamira": 12}
+PERIODOS_SIN_CLASES = [
+    (date(2026, 5, 21), date(2026, 5, 21), "Feriado Glorias Navales"),
+    (date(2026, 6, 22), date(2026, 7, 3), "Vacaciones de invierno"),
+    (date(2026, 9, 17), date(2026, 9, 19), "Fiestas Patrias"),
+]
+MOTIVOS = [
+    Asistencia.Motivo.SALUD,
+    Asistencia.Motivo.FAMILIAR,
+    Asistencia.Motivo.SIN_INFORMAR,
+    Asistencia.Motivo.OTRO,
+]
+DIAS_SIN_REGISTRAR = 7  # la última semana queda pendiente, para que el docente demo tenga dónde pasar lista
 
 
 class Command(BaseCommand):
@@ -110,6 +126,7 @@ class Command(BaseCommand):
         if Usuario.objects.filter(email=USUARIOS[0][0]).exists():
             self.stdout.write("Los usuarios de demostración ya existen.")
             self._catalogos()
+            self._clases()
             return
 
         clave = os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
@@ -127,6 +144,7 @@ class Command(BaseCommand):
                 Membresia.objects.create(usuario=usuario, colegio=colegios[colegio], rol=rol)
 
         self._catalogos()
+        self._clases()
         self.stdout.write(self.style.SUCCESS("Datos de demostración creados."))
         for email, _, _ in USUARIOS:
             self.stdout.write(f"  {email}")
@@ -179,3 +197,46 @@ class Command(BaseCommand):
                         if taller.cupo is None or taller.inscripciones.count() < taller.cupo:
                             Inscripcion.objects.create(taller=taller, estudiante=estudiante, alta=ahora)
             self.stdout.write(f"  {nombre}: año 2026, {len(talleres)} talleres y estudiantes de ejemplo.")
+
+    def _clases(self):
+        """Feriados, clases y asistencia pasada, solo en colegios demo que aún no tienen clases."""
+        for nombre in TALLERES:
+            colegio = Colegio.objects.filter(nombre=nombre).first()
+            if colegio is None:
+                continue
+            with en_colegio(colegio):
+                anio = AnioEscolar.objects.filter(anio=2026).first()
+                if anio is None or Clase.objects.exists():
+                    continue
+                # La demo de la spec 003 inscribió "hoy": el alta pasa al inicio del año para que haya nómina.
+                inicio = timezone.make_aware(datetime.combine(anio.inicio, time(9, 0)))
+                Inscripcion.objects.filter(taller__anio=anio, alta__gt=inicio).update(alta=inicio)
+                for desde, hasta, descripcion in PERIODOS_SIN_CLASES:
+                    PeriodoSinClases.objects.create(
+                        anio=anio, desde=desde, hasta=hasta, descripcion=descripcion
+                    )
+                sin_clases = dias_sin_clases(anio, anio.inicio, anio.termino)
+                for taller in anio.talleres.filter(activo=True):
+                    generar_en_rango(taller, anio.inicio, anio.termino, sin_clases)
+                limite = timezone.localdate() - timedelta(days=DIAS_SIN_REGISTRAR)
+                filas = []
+                for i, clase in enumerate(
+                    Clase.objects.filter(fecha__lte=limite).select_related("taller__docente")
+                ):
+                    for j, estudiante in enumerate(nomina(clase)):
+                        falta = (i * 7 + j * 3) % 9 == 0  # ~11 % de inasistencia, siempre igual
+                        filas.append(
+                            Asistencia(
+                                colegio=colegio,
+                                clase=clase,
+                                estudiante=estudiante,
+                                presente=not falta,
+                                motivo=MOTIVOS[(i + j) % len(MOTIVOS)] if falta else "",
+                                registrada_por=clase.taller.docente.usuario,
+                            )
+                        )
+                Asistencia.objects.bulk_create(filas)
+                total = Clase.objects.count()
+            self.stdout.write(
+                f"  {nombre}: {total} clases y {len(filas)} registros de asistencia de ejemplo."
+            )

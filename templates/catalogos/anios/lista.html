@@ -10,6 +10,7 @@
       <td><strong>{{ a.anio }}</strong></td><td>{{ a.inicio|date:"d-m-Y" }}</td><td>{{ a.termino|date:"d-m-Y" }}</td>
       <td>{% if a.estado == "activo" %}<span class="badge text-bg-success">Activo</span>{% elif a.estado == "preparacion" %}<span class="badge text-bg-info">En preparación</span>{% else %}<span class="badge text-bg-secondary">Cerrado</span>{% endif %}</td>
       <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'calendario:lista' a.pk %}">Calendario</a>
         {% if a.estado == "preparacion" %}
           <form method="post" action="{% url 'anios:copiar' a.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">Copiar talleres del año anterior</button></form>
           <form method="post" action="{% url 'anios:activar' a.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-primary">Activar</button></form>

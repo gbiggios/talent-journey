@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Asistencia {{ clase.taller }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">{{ clase.taller.nombre }}</h1>
+<p class="text-body-secondary"><span class="text-capitalize">{{ clase.fecha|date:"l" }}</span> {{ clase.fecha|date:"d-m-Y" }} · {{ clase.inicio|time:"H:i" }}–{{ clase.fin|time:"H:i" }} · {{ clase.taller.sala }}</p>
+{% if bloqueo %}<div class="alert alert-secondary" role="alert">{{ bloqueo }}</div>{% endif %}
+<div class="alert alert-warning small" role="note">Si alguien falta, elige el motivo. La nota es opcional y breve: <strong>no registres diagnósticos ni detalles de salud</strong>.</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <fieldset{% if bloqueo %} disabled{% endif %}>
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Estudiante</th><th>Curso</th><th>Asistencia</th><th>Motivo si falta</th><th>Nota (opcional)</th></tr></thead>
+    <tbody>
+    {% for e, r in filas %}
+      <tr>
+        <td>{{ e.apellidos }}, {{ e.nombres }}</td>
+        <td>{{ e.curso }}</td>
+        <td>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Asistencia de {{ e.nombres }} {{ e.apellidos }}">
+            <input type="radio" class="btn-check" name="estado_{{ e.pk }}" id="presente_{{ e.pk }}" value="presente"{% if not r or r.presente %} checked{% endif %}>
+            <label class="btn btn-outline-success" for="presente_{{ e.pk }}">Presente</label>
+            <input type="radio" class="btn-check" name="estado_{{ e.pk }}" id="ausente_{{ e.pk }}" value="ausente"{% if r and not r.presente %} checked{% endif %}>
+            <label class="btn btn-outline-danger" for="ausente_{{ e.pk }}">Ausente</label>
+          </div>
+        </td>
+        <td><select name="motivo_{{ e.pk }}" class="form-select form-select-sm" aria-label="Motivo de {{ e.nombres }}">
+          {% for valor, texto in motivos %}<option value="{{ valor }}"{% if r.motivo == valor or not r.motivo and valor == "sin_informar" %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+        </select></td>
+        <td><input type="text" name="nota_{{ e.pk }}" value="{{ r.nota|default:'' }}" maxlength="{{ largo_nota }}" class="form-control form-control-sm" aria-label="Nota de {{ e.nombres }}"></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-body-secondary">No hay estudiantes inscritos a la fecha de esta clase.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if filas %}<button type="submit" class="btn btn-primary">Guardar asistencia</button>{% endif %}
+  </fieldset>
+</form>
+<a class="btn btn-link px-0 mt-3" href="{% if es_admin %}{% url 'clases:taller' clase.taller_id %}{% else %}{% url 'mis_talleres:detalle' clase.taller_id %}{% endif %}">← Volver</a>
+{% endblock %}

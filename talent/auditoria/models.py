@@ -72,6 +72,16 @@ class Evento(models.Model):
         HORARIO_QUITADO = "horario_quitado", "Bloque de horario quitado"
         INSCRIPCION_CREADA = "inscripcion_creada", "Inscripción creada"
         INSCRIPCION_BAJA = "inscripcion_baja", "Inscripción dada de baja"
+        PERIODO_SIN_CLASES_CREADO = "periodo_sin_clases_creado", "Período sin clases creado"
+        PERIODO_SIN_CLASES_QUITADO = "periodo_sin_clases_quitado", "Período sin clases quitado"
+        CLASES_GENERADAS = "clases_generadas", "Clases generadas"
+        CLASE_CREADA = "clase_creada", "Clase creada"
+        CLASE_EDITADA = "clase_editada", "Clase editada"
+        CLASE_SUSPENDIDA = "clase_suspendida", "Clase suspendida"
+        CLASE_REACTIVADA = "clase_reactivada", "Clase reactivada"
+        CLASE_ELIMINADA = "clase_eliminada", "Clase eliminada"
+        ASISTENCIA_REGISTRADA = "asistencia_registrada", "Asistencia registrada"
+        ASISTENCIA_MODIFICADA = "asistencia_modificada", "Asistencia modificada"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"

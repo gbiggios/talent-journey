@@ -100,3 +100,23 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   taller con el que choca, y cambiar la sala o el docente o reactivar un taller también debe revalidar.
 - **D30 — Los estudiantes de `datos_demo` no llevan RUT ni correo.** *Motivo:* un RUT "inventado" pero válido puede
   ser el de una persona real.
+
+## Spec 004 (2026-12-04)
+
+- **D31 — App `clases` aparte de `catalogos`** para clases, asistencia y períodos sin clases. *Motivo:* cambian
+  cada semana (los catálogos, una vez al año) y crecerán con la bitácora de la spec 005.
+- **D32 — Los feriados son "períodos sin clases" que registra cada colegio**, sin calendario oficial ni librería.
+  Registrar uno suspende las clases de esas fechas que aún no tienen asistencia. *Motivo:* los feriados cambian por
+  ley y las vacaciones de invierno e interferiados dependen de la región y del colegio; una librería sumaba una
+  dependencia y no resolvía las vacaciones.
+- **D33 — Las clases son filas generadas desde el horario** (idempotente, única por taller, fecha y hora de
+  inicio) que copian la hora del bloque. *Motivo:* la asistencia necesita una fila a la que apuntar, y cambiar el
+  horario después no debe reescribir la historia.
+- **D34 — La nómina de una clase se calcula** con las fechas de alta y baja de las inscripciones, más quien ya
+  tiene asistencia en esa clase. *Motivo:* resuelve A-03 y A-40 sin copiar listas. Límite aceptado: reinscribir
+  reemplaza la fecha de alta.
+- **D35 — Una clase con asistencia ya ocurrió**: no se suspende, no se mueve ni se elimina. *Motivo:* evita
+  asistencia en clases suspendidas o futuras y que se pierda historia.
+- **D36 — Motivo de inasistencia por categoría** (sin informar, salud, familiar, otro) y nota opcional de hasta
+  200 caracteres, **cifrada**, con aviso de no registrar diagnósticos. *Motivo:* plan §3; el motivo puede rozar
+  datos de salud.

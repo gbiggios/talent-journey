@@ -5,7 +5,7 @@ no se lista, `test_toda_ruta_con_uuid_esta_en_la_matriz` falla.
 Cada entrada: nombre de la ruta → (fábrica que crea el objeto en un colegio, métodos).
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.utils import timezone
 
@@ -13,7 +13,7 @@ from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Invitacion, Membresia
 
 from .conftest import crear_sala, crear_usuario
-from .fabricas import crear_anio, crear_estudiante, inscribir, taller_completo
+from .fabricas import clase_completa, crear_anio, crear_estudiante, crear_periodo, inscribir, taller_completo
 
 
 def _invitacion(colegio):
@@ -64,10 +64,24 @@ RUTAS_CON_ID = {
     "talleres:inscribir": (taller_completo, ["POST"]),
     "talleres:baja_inscripcion": (lambda c: inscribir(taller_completo(c), crear_estudiante(c)), ["POST"]),
     "mis_talleres:detalle": (taller_completo, ["GET"]),
+    # Spec 004
+    "calendario:lista": (crear_anio, ["GET"]),
+    "calendario:nuevo": (crear_anio, ["POST"]),
+    "calendario:generar": (crear_anio, ["POST"]),
+    "calendario:quitar": (lambda c: crear_periodo(crear_anio(c), date(2026, 5, 21)), ["POST"]),
+    "clases:taller": (taller_completo, ["GET"]),
+    "clases:generar": (taller_completo, ["POST"]),
+    "clases:nueva": (taller_completo, ["POST"]),
+    "clases:resumen": (taller_completo, ["GET"]),
+    "clases:editar": (clase_completa, ["GET", "POST"]),
+    "clases:suspender": (clase_completa, ["POST"]),
+    "clases:reactivar": (clase_completa, ["POST"]),
+    "clases:eliminar": (clase_completa, ["POST"]),
+    "clases:asistencia": (clase_completa, ["GET", "POST"]),
 }
 
 # Apps cuyos modelos son datos de un colegio: todos deben heredar ColegioModel.
-APPS_DE_COLEGIO = ["catalogos"]
+APPS_DE_COLEGIO = ["catalogos", "clases"]
 # Modelos de colegio en apps mixtas (`colegios` también tiene Colegio y Membresia, que por diseño
 # no lo heredan).
 MODELOS_DE_COLEGIO_SUELTOS = [Invitacion]

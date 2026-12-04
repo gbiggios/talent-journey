@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Asistencia de {{ taller }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Asistencia de {{ taller.nombre }} <small class="text-body-secondary">{{ taller.anio }}</small></h1>
+<p class="text-body-secondary">Solo cuentan las clases que ocurrieron y tienen asistencia registrada.</p>
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Asistencia del taller</div><div class="fs-3">{% if porcentaje is None %}—{% else %}{{ porcentaje }} %{% endif %}</div></div></div>
+  <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Clases con asistencia</div><div class="fs-3">{{ registradas }}</div></div></div>
+  <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Pendientes de registrar</div><div class="fs-3">{{ pendientes }}</div></div></div>
+</div>
+<table class="table align-middle">
+  <thead><tr><th>Estudiante</th><th>Curso</th><th class="text-end">Presente</th><th class="text-end">Asistencia</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr><td>{{ f.estudiante__apellidos }}, {{ f.estudiante__nombres }}</td><td>{{ f.estudiante__curso }}</td>
+      <td class="text-end">{{ f.presentes }} de {{ f.total }}</td><td class="text-end">{{ f.porcentaje }} %</td></tr>
+  {% empty %}
+    <tr><td colspan="4" class="text-body-secondary">Aún no hay asistencia registrada.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-link px-0" href="{% if es_admin %}{% url 'clases:taller' taller.pk %}{% else %}{% url 'mis_talleres:detalle' taller.pk %}{% endif %}">← Volver</a>
+{% endblock %}

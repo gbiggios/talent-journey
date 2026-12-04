@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "talent.colegios",
     "talent.auditoria",
     "talent.catalogos",
+    "talent.clases",
 ]
 
 MIDDLEWARE = [

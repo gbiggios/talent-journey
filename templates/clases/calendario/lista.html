@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Calendario {{ anio }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Calendario {{ anio }}</h1>
+<p class="text-body-secondary">Del {{ anio.inicio|date:"d-m-Y" }} al {{ anio.termino|date:"d-m-Y" }} · {{ anio.get_estado_display }}</p>
+{% if anio.cerrado %}<div class="alert alert-secondary">El año {{ anio }} está cerrado: solo consulta.</div>{% endif %}
+
+<h2 class="h5 mt-4">Períodos sin clases</h2>
+<p class="small text-body-secondary">Feriados, vacaciones e interferiados. Ahí no se generan clases, y al agregar uno se suspenden las clases de esas fechas que aún no tienen asistencia.</p>
+<table class="table align-middle">
+  <thead><tr><th>Descripción</th><th>Desde</th><th>Hasta</th><th></th></tr></thead>
+  <tbody>
+  {% for p in periodos %}
+    <tr><td>{{ p.descripcion }}</td><td>{{ p.desde|date:"d-m-Y" }}</td><td>{{ p.hasta|date:"d-m-Y" }}</td>
+      <td class="text-end">{% if not anio.cerrado %}<form method="post" action="{% url 'calendario:quitar' p.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button></form>{% endif %}</td></tr>
+  {% empty %}
+    <tr><td colspan="4" class="text-body-secondary">Sin períodos registrados.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if not anio.cerrado %}
+<form method="post" action="{% url 'calendario:nuevo' anio.pk %}" class="row g-2 col-lg-10" novalidate>
+  {% csrf_token %}
+  <div class="col-12">{% if periodo_form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in periodo_form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}</div>
+  <div class="col-sm-3">{% include "_campo.html" with campo=periodo_form.desde tipo="date" %}</div>
+  <div class="col-sm-3">{% include "_campo.html" with campo=periodo_form.hasta tipo="date" %}</div>
+  <div class="col-sm-6">{% include "_campo.html" with campo=periodo_form.descripcion ayuda=periodo_form.descripcion.help_text %}</div>
+  <div class="col-12"><button type="submit" class="btn btn-outline-primary">Agregar período</button></div>
+</form>
+
+<h2 class="h5 mt-5">Generar clases de todos los talleres</h2>
+<p class="small text-body-secondary">Crea una clase por cada día del horario de cada taller activo, sin los períodos sin clases. Las clases que ya existen no se duplican.</p>
+<form method="post" action="{% url 'calendario:generar' anio.pk %}" class="row g-2 col-lg-8" novalidate>
+  {% csrf_token %}
+  <div class="col-12">{% if generar_form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in generar_form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}</div>
+  <div class="col-sm-4">{% include "_campo.html" with campo=generar_form.desde tipo="date" %}</div>
+  <div class="col-sm-4">{% include "_campo.html" with campo=generar_form.hasta tipo="date" %}</div>
+  <div class="col-sm-4 pt-sm-4 mt-sm-2"><button type="submit" class="btn btn-primary w-100">Generar clases</button></div>
+</form>
+{% endif %}
+<a class="btn btn-link px-0 mt-3" href="{% url 'anios:lista' %}">← Volver a años escolares</a>
+{% endblock %}
