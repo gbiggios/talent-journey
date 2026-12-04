@@ -5,19 +5,19 @@
 | Capa | Tecnología | Notas |
 |---|---|---|
 | Lenguaje | Python 3.13 | |
-| Web | Django 5.x | Apps por dominio; **capa de servicios** separada de las vistas (D16) |
-| BD | PostgreSQL 16+ | Docker Compose en desarrollo y producción (D14); RLS como segunda capa de aislamiento (D13) |
+| Web | Django 6.1 (→ 6.2 LTS antes del piloto, D18) | Apps por dominio; **capa de servicios** separada de las vistas (D16) |
+| BD | PostgreSQL 17 | Docker Compose en desarrollo y producción (D14); RLS como segunda capa de aislamiento (D13) |
 | Multi-colegio | `ColegioModel` + `ColegioManager` + middleware | Propio; falla sin contexto de colegio ([plan §4](plan-seguridad.md)) |
-| Autenticación | django-allauth (invitaciones, recuperación, MFA TOTP) + django-axes | Hash Argon2 |
+| Autenticación | Vistas de Django + invitaciones propias + TOTP propio (pyotp, QR con segno) + django-axes 9.1 | Argon2; secreto TOTP cifrado; sin allauth (D22, D23) |
 | Vistas | Plantillas de Django + htmx + Bootstrap 5 | Servidos desde el propio dominio, sin CDN (CSP estricta) |
-| Cifrado de campo | `cryptography` (Fernet/MultiFernet) + índice ciego HMAC | RUT, correos, teléfonos, notas de inasistencia |
+| Cifrado de campo | `cryptography` 51 (MultiFernet) + `CampoCifrado` (`talent/core/cifrado.py`) | Hoy: secreto TOTP. Spec 003: RUT, correos, teléfonos, notas de inasistencia (+ índice ciego HMAC) |
 | Excel | openpyxl | Importación en memoria y exportes con neutralización de fórmulas |
-| Correo | SMTP configurable | Invitaciones, recuperación, avisos |
+| Correo | `MAILERS` de Django 6.1: consola en dev, `locmem` en pruebas, SMTP obligatorio en producción | Invitaciones, recuperación (D25) |
 | Pruebas | pytest + pytest-django | Matriz de aislamiento obligatoria |
 | Calidad y seguridad | ruff, bandit, pip-audit, detect-secrets/gitleaks | En CI (GitHub Actions) |
 | Producción | gunicorn + Caddy (TLS) en Docker | Ver spec 010 |
 
-Las versiones exactas se fijan en la spec 001 (con archivo de bloqueo).
+Versiones exactas fijadas en `uv.lock`.
 
 ## v1 — Flask (congelada en el tag `v1-flask`)
 

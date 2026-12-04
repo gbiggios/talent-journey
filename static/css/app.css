@@ -1,3 +1,5 @@
 /* Estilos propios. Nada de estilos en línea en las plantillas: la CSP los bloquea (plan §6). */
 .pagina-error { max-width: 40rem; }
 .mensajes .alert:last-child { margin-bottom: 1.5rem; }
+.qr svg { width: 12rem; height: auto; background: #fff; }
+.clave-mfa { word-spacing: .3rem; }

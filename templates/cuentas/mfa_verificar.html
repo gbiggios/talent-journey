@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Verificación en dos pasos{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Verificación en dos pasos</h1>
+<p>Escribe el código de 6 dígitos de tu app autenticadora. Si no tienes el teléfono, usa uno de tus códigos de recuperación.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "_campo.html" with campo=form.codigo autofocus=True %}
+  <button type="submit" class="btn btn-primary">Verificar</button>
+</form>
+<form method="post" action="{% url 'cuentas:salir' %}" class="mt-3">{% csrf_token %}<button type="submit" class="btn btn-link px-0">Salir</button></form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Invitación{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Esta invitación es para otra cuenta</h1>
+<p>Iniciaste sesión con una cuenta distinta a la invitada. Sal y vuelve a abrir el enlace.</p>
+<form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button type="submit" class="btn btn-primary">Salir</button></form>
+</div></div>
+{% endblock %}

@@ -2,6 +2,56 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-04 — Spec 002 (v2): Cuentas y acceso ✅
+
+Spec: [`specs/002-cuentas-acceso/`](../specs/002-cuentas-acceso/spec.md). Cierra el §5 del plan de seguridad.
+
+**Hecho**
+- **Invitaciones por correo:**
+  - token de 256 bits, del que solo se guarda el SHA-256; 72 h; un solo uso; aceptación atómica;
+  - al reenviar se invalida el enlace anterior; solo una pendiente por correo;
+  - la cuenta existente confirma su clave en la misma página; con la sesión de otra cuenta, se rechaza;
+  - el operador invita a la primera administradora y ya no crea cuentas ni fija claves.
+- **Verificación en dos pasos TOTP propia:**
+  - secreto **cifrado** (MultiFernet) y QR SVG compatible con la CSP;
+  - 10 códigos de recuperación guardados solo como HMAC;
+  - anti-repetición, ±1 paso de tolerancia y bloqueo de 15 min tras 5 fallos;
+  - **obligatoria** para administradoras y operador, opcional para docentes;
+  - el operador puede restablecerla (auditado, cierra sesiones);
+  - el menú se oculta mientras falta el segundo paso.
+- **Bloqueo por intentos** con django-axes: 5 intentos por cuenta + IP, 15 min, página 429 en español y mensajes
+  idénticos exista o no la cuenta.
+- **Contraseñas:**
+  - recuperar (enlace de 1 h, mensaje genérico, solo cuentas activas) y cambiar;
+  - ambas cierran las demás sesiones.
+- **Personas del colegio:** invitar, revocar, reenviar, desactivar y reactivar membresías. No a sí misma; siempre al
+  menos una admin.
+- **Sesiones:** `version_sesion` para cerrar todas las sesiones de una cuenta, y expiración por inactividad
+  (30 min admins y operador, 8 h docentes).
+- **Cifrado de campos** (`CampoCifrado`) listo para la spec 003; correo con `MAILERS` de Django 6.1.
+
+**Verificado**
+- **127 pruebas** pytest. La matriz de aislamiento creció a 7 rutas (salas, invitaciones, membresías).
+- **Mutación:** al quitar el middleware del segundo paso fallan 10 pruebas.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` (que ahora exige SMTP en producción) en
+  verde.
+- **Navegador real** (Edge + Playwright): 22/22 checks y 0 violaciones de CSP. Cubre:
+  - configurar el MFA con el QR y la clave;
+  - invitar y aceptar; desactivar con efecto inmediato;
+  - recuperar la clave y cierre de sesiones;
+  - bloqueo en el 6.º intento;
+  - el operador forzado a usar MFA;
+  - la auditoría sin correos en claro.
+- **Bugs atrapados y corregidos:**
+  - el middleware de expiración iba antes de `MessageMiddleware` (500 al vencer la sesión);
+  - un hueco de diseño: dejar exento todo `/cuenta/verificacion/` permitía desactivar el MFA de un docente con solo
+    la contraseña (ahora `/cuenta/seguridad/…` exige el segundo paso, con prueba);
+  - un bucle: el operador sin colegio no podía llegar a configurar su MFA.
+
+**Pendiente**
+- WebAuthn (llaves físicas) queda para después del piloto.
+- Proveedor SMTP real en la spec 010.
+
 ## 2026-12-04 — Spec 001 (v2): Base Django y aislamiento ✅
 
 Spec: [`specs/001-base-aislamiento/`](../specs/001-base-aislamiento/spec.md).

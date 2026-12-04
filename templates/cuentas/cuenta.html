@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-4">Mi cuenta</h1>
+<dl class="row">
+  <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">{{ user.nombre }}</dd>
+  <dt class="col-sm-4">Correo</dt><dd class="col-sm-8">{{ user.email }}</dd>
+</dl>
+<h2 class="h5 mt-4">Contraseña</h2>
+<a class="btn btn-outline-primary btn-sm" href="{% url 'cuentas:cambiar_clave' %}">Cambiar contraseña</a>
+<h2 class="h5 mt-4">Verificación en dos pasos</h2>
+{% if mfa_activa %}
+  <p><span class="badge text-bg-success">Activa</span> Te quedan {{ codigos_disponibles }} códigos de recuperación sin usar.</p>
+  <form method="post" action="{% url 'cuentas:regenerar_codigos' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">Generar códigos nuevos</button></form>
+  {% if not mfa_obligatoria %}
+    <form method="post" action="{% url 'cuentas:desactivar_mfa' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button></form>
+  {% else %}
+    <p class="small text-body-secondary mt-2">Es obligatoria para tu cuenta porque administras un colegio.</p>
+  {% endif %}
+{% else %}
+  <p><span class="badge text-bg-secondary">Inactiva</span> Agrega una capa de seguridad: además de tu contraseña, se te pedirá un código de tu teléfono.</p>
+  <a class="btn btn-primary btn-sm" href="{% url 'cuentas:configurar_mfa' %}">Activar</a>
+{% endif %}
+</div></div>
+{% endblock %}

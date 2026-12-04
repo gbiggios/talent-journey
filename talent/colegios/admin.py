@@ -1,10 +1,19 @@
-from django.contrib import admin
+from django import forms
+from django.contrib import admin, messages
+from django.shortcuts import get_object_or_404, redirect
+from django.template.response import TemplateResponse
+from django.urls import path
 
 from talent.auditoria.admin import RegistraCambiosPlataforma
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
+from talent.cuentas import invitaciones
 
 from .models import Colegio, Membresia
+
+
+class InvitarAdministradoraForm(forms.Form):
+    email = forms.EmailField(label="Correo de la administradora")
 
 
 class MembresiaInline(admin.TabularInline):
@@ -21,6 +30,44 @@ class ColegioAdmin(RegistraCambiosPlataforma, admin.ModelAdmin):
     list_filter = ("estado", "plan")
     search_fields = ("nombre",)
     inlines = [MembresiaInline]
+    change_form_template = "admin/colegios/colegio/change_form.html"
+
+    def get_urls(self):
+        propias = [
+            path(
+                "<uuid:object_id>/invitar/",
+                self.admin_site.admin_view(self.invitar_view),
+                name="colegios_colegio_invitar",
+            )
+        ]
+        return propias + super().get_urls()
+
+    def invitar_view(self, request, object_id):
+        """El operador invita a la primera administradora del colegio (FR-005); nunca fija su clave."""
+        colegio = get_object_or_404(Colegio, pk=object_id)
+        form = (
+            InvitarAdministradoraForm(request.POST)
+            if request.method == "POST"
+            else InvitarAdministradoraForm()
+        )
+        if request.method == "POST" and form.is_valid():
+            try:
+                invitaciones.invitar(
+                    request, form.cleaned_data["email"], Membresia.Rol.ADMIN_COLEGIO, colegio=colegio
+                )
+            except invitaciones.YaEsMiembro:
+                form.add_error("email", "Esa persona ya es parte activa del colegio.")
+            else:
+                self.message_user(request, "Invitación enviada.", messages.SUCCESS)
+                return redirect("admin:colegios_colegio_change", colegio.pk)
+        contexto = {
+            **self.admin_site.each_context(request),
+            "title": f"Invitar administradora a {colegio}",
+            "colegio": colegio,
+            "form": form,
+            "opts": self.model._meta,
+        }
+        return TemplateResponse(request, "admin/colegios/colegio/invitar.html", contexto)
 
     def colegio_auditado(self, obj):
         return obj

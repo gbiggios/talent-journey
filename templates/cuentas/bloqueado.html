@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Demasiados intentos{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Demasiados intentos</h1>
+<p>Por seguridad bloqueamos temporalmente el ingreso con estos datos. Espera 15 minutos e inténtalo de nuevo.</p>
+<p>Si olvidaste tu contraseña, puedes <a href="{% url 'cuentas:recuperar' %}">recuperarla</a>.</p>
+</div></div>
+{% endblock %}

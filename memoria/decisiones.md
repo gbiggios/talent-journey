@@ -65,3 +65,21 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   igual que pasó con las claves de demo (D07).
 - **D21 — Frontend vendorizado byte a byte** (`static/vendor/`, hashes en `VERSIONS.md`, `.gitattributes` sin
   conversión de finales de línea). *Motivo:* CSP `'self'` sin CDN; la conversión CRLF de git cambiaría los hashes.
+
+## Spec 002 (2026-12-04)
+
+- **D22 — Cuentas con piezas pequeñas en vez de django-allauth:**
+  - vistas de Django para recuperar y cambiar la clave;
+  - invitaciones propias;
+  - django-axes 9.1 para el bloqueo;
+  - TOTP propio con pyotp + segno (QR SVG).
+
+  *Motivo:* allauth trae registro público y login social que no se quieren, sin invitaciones nativas, y con más
+  plantillas para la CSP.
+- **D23 — TOTP propio en vez de django-otp, con el secreto cifrado** (MultiFernet, llaves en `CIFRADO_LLAVES`).
+  *Motivo:* el plan §7 exige secretos de MFA cifrados y django-otp los guarda en claro. El cifrado de campos queda
+  listo para la spec 003 (RUT y contactos).
+- **D24 — `Usuario.version_sesion` para cerrar todas las sesiones de una cuenta** (desactivar o restablecer el MFA),
+  en vez de recorrer la tabla de sesiones. *Motivo:* escala y no depende del backend de sesiones.
+- **D25 — Correo con `MAILERS` de Django 6.1** (los settings `EMAIL_*` están deprecados). Producción exige SMTP real
+  (`check --deploy` falla si no). *Motivo:* invitaciones y recuperación dependen del correo.

@@ -1,7 +1,10 @@
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
+
+from talent.core.cifrado import CampoCifrado
 
 
 class UsuarioManager(BaseUserManager):
@@ -42,6 +45,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField("activo", default=True)
     is_staff = models.BooleanField("acceso al panel de plataforma", default=False)
     fecha_alta = models.DateTimeField(auto_now_add=True)
+    # Subirla cierra todas las sesiones de la cuenta (research R10 de la spec 002).
+    version_sesion = models.PositiveIntegerField(default=0, editable=False)
 
     objects = UsuarioManager()
 
@@ -59,3 +64,44 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         self.email = self.email.strip().lower()
         super().save(*args, **kwargs)
+
+
+class DispositivoTOTP(models.Model):
+    """App autenticadora de una cuenta (verificación en dos pasos, plan §5).
+
+    El secreto va cifrado (plan §7).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="totp")
+    secreto = CampoCifrado()
+    confirmado = models.BooleanField(default=False)
+    ultimo_paso = models.BigIntegerField(default=0)  # anti-repetición: paso TOTP del último código aceptado
+    fallos = models.PositiveSmallIntegerField(default=0)
+    bloqueado_hasta = models.DateTimeField(null=True, blank=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "verificación en dos pasos"
+        verbose_name_plural = "verificaciones en dos pasos"
+
+    def __str__(self):
+        return f"Verificación en dos pasos de {self.usuario}"
+
+
+class CodigoRecuperacion(models.Model):
+    """Código de un solo uso para entrar sin la app autenticadora. Solo se guarda su HMAC."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="codigos_recuperacion"
+    )
+    codigo_hash = models.CharField(max_length=64, unique=True)
+    usado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "código de recuperación"
+        verbose_name_plural = "códigos de recuperación"
+
+    def __str__(self):
+        return f"Código de recuperación de {self.usuario}"

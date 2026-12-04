@@ -4,6 +4,7 @@ El cliente de pruebas valida CSRF de verdad (`enforce_csrf_checks=True`): los PO
 que un navegador, así las pruebas ejercitan los flujos como una persona (constitución, principio VI).
 """
 
+import pyotp
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
@@ -12,6 +13,8 @@ from django.urls import reverse
 from talent.catalogos.models import Sala
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Colegio, Membresia
+from talent.cuentas import mfa
+from talent.cuentas.models import DispositivoTOTP
 
 CLAVE = "clave-de-prueba-suficientemente-larga"
 ADMIN = Membresia.Rol.ADMIN_COLEGIO
@@ -42,6 +45,30 @@ def crear_usuario(email, nombre="Persona de Prueba", *membresias, **extra):
     for colegio, rol in membresias:
         Membresia.objects.create(usuario=usuario, colegio=colegio, rol=rol)
     return usuario
+
+
+def activar_mfa(usuario):
+    """Dispositivo TOTP confirmado; devuelve el objeto pyotp para generar códigos en las pruebas."""
+    secreto = pyotp.random_base32()
+    DispositivoTOTP.objects.update_or_create(
+        usuario=usuario, defaults={"secreto": secreto, "confirmado": True}
+    )
+    return pyotp.TOTP(secreto)
+
+
+def entrar(cliente, usuario, verificado=True):
+    """Inicia sesión. Si la cuenta exige el segundo paso, deja la sesión verificada.
+
+    Con verificado=False la deja sin verificar (para probar el segundo paso).
+    """
+    cliente.force_login(usuario)
+    if verificado and mfa.requiere_segundo_paso(usuario):
+        if mfa.dispositivo_confirmado(usuario) is None:
+            activar_mfa(usuario)
+        sesion = cliente.session
+        sesion[mfa.CLAVE_SESION] = str(mfa.dispositivo_confirmado(usuario).pk)
+        sesion.save()
+    return cliente
 
 
 def crear_sala(colegio, nombre):
@@ -86,8 +113,8 @@ def admin_b(colegio_b):
 
 @pytest.fixture
 def multi(colegio_a, colegio_b):
-    """Administra el Colegio A y es docente en el Colegio B."""
-    return crear_usuario("multi@ejemplo.cl", "Multi", (colegio_a, ADMIN), (colegio_b, DOCENTE))
+    """Docente en los dos colegios (un monitor que trabaja en ambos)."""
+    return crear_usuario("multi@ejemplo.cl", "Multi", (colegio_a, DOCENTE), (colegio_b, DOCENTE))
 
 
 @pytest.fixture

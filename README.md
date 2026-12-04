@@ -9,7 +9,7 @@ salas, talleres, clases, asistencia, bitácoras y planificaciones. Cada colegio 
 > INACAP 2024, hecho en Flask para un solo colegio— está congelada en el tag
 > [`v1-flask`](https://github.com/gbiggios/talent-journey/tree/v1-flask).
 
-## Qué hay hoy (spec 001)
+## Qué hay hoy (specs 001 y 002)
 
 - **Multi-colegio con aislamiento falla-cerrada.** Toda consulta de datos de un colegio exige saber de qué colegio es
   y, si no lo sabe, se rechaza. Un recurso de otro colegio responde 404.
@@ -18,7 +18,13 @@ salas, talleres, clases, asistencia, bitácoras y planificaciones. Cada colegio 
   - una prueba de contrato falla si alguien agrega una entidad sin protección.
 - **Auditoría inmutable:** la aplicación no permite modificar eventos, y un trigger de PostgreSQL rechaza `UPDATE`
   y `DELETE`.
-- **Cuentas:** login por correo con hash Argon2; un usuario puede trabajar en varios colegios y elige el activo.
+- **Cuentas (spec 002):**
+  - invitaciones por correo con enlace de un solo uso (nadie fija claves ajenas);
+  - **verificación en dos pasos obligatoria** para administradoras, con secreto cifrado y códigos de recuperación;
+  - bloqueo tras 5 intentos fallidos;
+  - recuperación y cambio de clave que cierran las demás sesiones;
+  - sesiones que vencen por inactividad;
+  - una persona puede trabajar en varios colegios.
 - **Protecciones del navegador:** CSP estricta sin `unsafe-inline` (Django 6 nativo, con nonce) y sin CDN.
 - **Interfaz:** páginas de error y mensajes en español.
 - **Panel de plataforma:** reservado al operador, en una ruta no predecible.

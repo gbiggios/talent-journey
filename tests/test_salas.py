@@ -6,7 +6,7 @@ from talent.auditoria.models import Evento
 from talent.catalogos.models import Sala
 from talent.colegios.contexto import en_colegio
 
-from .conftest import crear_sala
+from .conftest import crear_sala, entrar
 
 
 def _salas(colegio):
@@ -17,14 +17,14 @@ def _salas(colegio):
 def test_la_lista_muestra_solo_las_salas_del_colegio(cliente, admin_a, colegio_a, colegio_b):
     crear_sala(colegio_a, "Gimnasio A")
     crear_sala(colegio_b, "Biblioteca B")
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     html = cliente.get(reverse("salas:lista")).content.decode()
     assert "Gimnasio A" in html
     assert "Biblioteca B" not in html
 
 
 def test_crear_sala(cliente, admin_a, colegio_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(
         reverse("salas:nueva"), {"nombre": "  Laboratorio   de Ciencias "}, follow=True
     )
@@ -34,7 +34,7 @@ def test_crear_sala(cliente, admin_a, colegio_a):
 
 
 def test_nombre_duplicado_sin_distinguir_mayusculas_ni_espacios(cliente, admin_a, colegio_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(reverse("salas:nueva"), {"nombre": "  gimnasio "})
     assert respuesta.status_code == 200
     assert "Ya existe una sala con ese nombre en tu colegio." in respuesta.content.decode()
@@ -42,13 +42,13 @@ def test_nombre_duplicado_sin_distinguir_mayusculas_ni_espacios(cliente, admin_a
 
 
 def test_el_mismo_nombre_se_permite_en_otro_colegio(cliente, admin_b, colegio_b, sala_a):
-    cliente.force_login(admin_b)
+    entrar(cliente, admin_b)
     cliente.enviar(reverse("salas:nueva"), {"nombre": "Gimnasio"})
     assert _salas(colegio_b) == ["Gimnasio"]
 
 
 def test_nombre_obligatorio_y_conserva_lo_escrito(cliente, admin_a, colegio_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     vacio = cliente.enviar(reverse("salas:nueva"), {})
     assert "Escribe el nombre de la sala." in vacio.content.decode()
     largo = cliente.enviar(reverse("salas:nueva"), {"nombre": "x" * 81})
@@ -59,7 +59,7 @@ def test_nombre_obligatorio_y_conserva_lo_escrito(cliente, admin_a, colegio_a):
 
 
 def test_renombrar_sala(cliente, admin_a, colegio_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     url = reverse("salas:editar", kwargs={"pk": sala_a.pk})
     assert "Gimnasio" in cliente.get(url).content.decode()
     respuesta = cliente.enviar(url, {"nombre": "Gimnasio Techado"}, follow=True)
@@ -71,13 +71,13 @@ def test_renombrar_sala(cliente, admin_a, colegio_a, sala_a):
 
 def test_renombrar_a_un_nombre_existente_muestra_error(cliente, admin_a, colegio_a, sala_a):
     otra = crear_sala(colegio_a, "Biblioteca")
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(reverse("salas:editar", kwargs={"pk": otra.pk}), {"nombre": "GIMNASIO"})
     assert "Ya existe una sala con ese nombre" in respuesta.content.decode()
 
 
 def test_desactivar_y_reactivar(cliente, admin_a, colegio_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(reverse("salas:desactivar", kwargs={"pk": sala_a.pk}), follow=True)
     assert "Sala «Gimnasio» desactivada." in respuesta.content.decode()
     with en_colegio(colegio_a):
@@ -91,7 +91,7 @@ def test_desactivar_y_reactivar(cliente, admin_a, colegio_a, sala_a):
 
 
 def test_desactivar_con_htmx_devuelve_la_fila(cliente, admin_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(reverse("salas:desactivar", kwargs={"pk": sala_a.pk}), HTTP_HX_REQUEST="true")
     html = respuesta.content.decode()
     assert respuesta.status_code == 200
@@ -100,12 +100,12 @@ def test_desactivar_con_htmx_devuelve_la_fila(cliente, admin_a, sala_a):
 
 
 def test_desactivar_por_get_no_esta_permitido(cliente, admin_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     assert cliente.get(reverse("salas:desactivar", kwargs={"pk": sala_a.pk})).status_code == 405
 
 
 def test_el_docente_no_gestiona_salas(cliente, docente_a, sala_a):
-    cliente.force_login(docente_a)
+    entrar(cliente, docente_a)
     assert cliente.get(reverse("salas:lista")).status_code == 403
     assert cliente.enviar(reverse("salas:nueva"), {"nombre": "Nueva"}).status_code == 403
     assert cliente.enviar(reverse("salas:desactivar", kwargs={"pk": sala_a.pk})).status_code == 403

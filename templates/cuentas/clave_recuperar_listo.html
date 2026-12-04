@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Contraseña cambiada{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Contraseña cambiada</h1>
+<p>Ya puedes entrar con tu nueva contraseña. Cerramos las sesiones que estaban abiertas.</p>
+<a class="btn btn-primary" href="{% url 'cuentas:entrar' %}">Entrar</a>
+</div></div>
+{% endblock %}

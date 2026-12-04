@@ -5,6 +5,7 @@ En desarrollo se leen desde `.env`; en producción las entrega el orquestador.
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -31,6 +32,8 @@ ALLOWED_HOSTS = []
 ADMIN_URL = env("ADMIN_URL", obligatorio=True).strip("/")
 # Llave del HMAC con que la auditoría registra identificadores sin guardarlos en claro (plan §8).
 AUDITORIA_HMAC_KEY = env("AUDITORIA_HMAC_KEY", obligatorio=True)
+# Llaves de cifrado de campos (plan §7), separadas por coma: la primera cifra, todas descifran (rotación).
+CIFRADO_LLAVES = [k.strip() for k in env("CIFRADO_LLAVES", obligatorio=True).split(",") if k.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -40,6 +43,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_htmx",
+    "axes",
     "talent.core",
     "talent.cuentas",
     "talent.colegios",
@@ -57,9 +61,14 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Después de MessageMiddleware: al vencer la sesión se deja un mensaje para el login.
+    "talent.cuentas.middleware.VersionSesionMiddleware",
+    "talent.cuentas.middleware.ExpiracionSesionMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
+    "talent.cuentas.middleware.SegundoPasoMiddleware",
     "talent.colegios.middleware.ColegioActivoMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -77,6 +86,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "talent.colegios.context_processors.colegio_activo",
+                "talent.cuentas.context_processors.segundo_paso",
             ],
         },
     },
@@ -110,6 +120,45 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_URL = "cuentas:entrar"
 LOGIN_REDIRECT_URL = "colegios:panel"
 LOGOUT_REDIRECT_URL = "cuentas:entrar"
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",  # bloqueo por intentos (plan §5), siempre primero
+    "django.contrib.auth.backends.ModelBackend",
+]
+PASSWORD_RESET_TIMEOUT = 60 * 60  # enlace de recuperación: 1 hora (FR-015)
+INVITACION_VIGENCIA = timedelta(hours=72)  # FR-002
+INACTIVIDAD_ADMIN = 30 * 60  # FR-021: administradores y operador
+INACTIVIDAD_DOCENTE = 8 * 60 * 60
+
+# Verificación en dos pasos (FR-007–FR-011)
+MFA_EMISOR = "Talent Journey"
+MFA_MAX_FALLOS = 5
+MFA_BLOQUEO = timedelta(minutes=15)
+MFA_CODIGOS_RECUPERACION = 10
+
+# Bloqueo por intentos (django-axes, research R4)
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_USERNAME_FORM_FIELD = "username"
+AXES_USERNAME_CALLABLE = "talent.cuentas.axes.correo_normalizado"
+AXES_LOCKOUT_CALLABLE = "talent.cuentas.axes.respuesta_bloqueo"
+AXES_DISABLE_ACCESS_LOG = True
+AXES_VERBOSE = False
+
+# --- Correo (research R8): consola en desarrollo; SMTP en producción (spec 010) ---
+# Django 6.1 reemplaza los settings EMAIL_* por MAILERS; las variables de entorno conservan su nombre.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Talent Journey <no-responder@ejemplo.cl>")
+_CORREO_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+MAILERS = {"default": {"BACKEND": _CORREO_BACKEND}}
+if _CORREO_BACKEND.endswith("smtp.EmailBackend"):
+    MAILERS["default"]["OPTIONS"] = {
+        "host": env("EMAIL_HOST", obligatorio=True),
+        "port": int(env("EMAIL_PORT", "587")),
+        "username": env("EMAIL_HOST_USER", ""),
+        "password": env("EMAIL_HOST_PASSWORD", ""),
+        "use_tls": True,
+    }
 
 # --- Sesiones y cookies (plan §5) ---
 SESSION_COOKIE_HTTPONLY = True
@@ -164,5 +213,5 @@ LOGGING = {
         }
     },
     "root": {"handlers": ["consola"], "level": env("LOG_LEVEL", "INFO")},
-    "loggers": {"django.db.backends": {"level": "WARNING"}},
+    "loggers": {"django.db.backends": {"level": "WARNING"}, "axes": {"level": "WARNING"}},
 }

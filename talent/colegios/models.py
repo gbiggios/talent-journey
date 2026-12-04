@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 from .contexto import AccesoEntreColegios, requerir_colegio_actual
 
@@ -113,3 +114,53 @@ class ColegioModel(models.Model):
         if self.colegio_id != requerir_colegio_actual().pk:
             raise AccesoEntreColegios("El objeto pertenece a otro colegio.")
         return super().delete(*args, **kwargs)
+
+
+class Invitacion(ColegioModel):
+    """Invitación a un colegio (spec 002). El enlace lleva un token secreto: solo se guarda su SHA-256."""
+
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "Pendiente"
+        ACEPTADA = "aceptada", "Aceptada"
+        REVOCADA = "revocada", "Revocada"
+        VENCIDA = "vencida", "Vencida"
+
+    email = models.EmailField("correo")
+    rol = models.CharField(max_length=20, choices=Membresia.Rol.choices)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expira = models.DateTimeField()
+    creada_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    aceptada_en = models.DateTimeField(null=True, blank=True)
+    aceptada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    revocada_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta(ColegioModel.Meta):
+        verbose_name = "invitación"
+        verbose_name_plural = "invitaciones"
+        ordering = ["-creado"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["colegio", "email"],
+                condition=models.Q(aceptada_en__isnull=True, revocada_en__isnull=True),
+                name="invitacion_abierta_unica_por_correo",
+            )
+        ]
+
+    def __str__(self):
+        return f"Invitación {self.get_rol_display()} ({self.estado})"
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
+
+    @property
+    def estado(self):
+        if self.aceptada_en:
+            return self.Estado.ACEPTADA
+        if self.revocada_en:
+            return self.Estado.REVOCADA
+        if self.expira <= timezone.now():
+            return self.Estado.VENCIDA
+        return self.Estado.PENDIENTE

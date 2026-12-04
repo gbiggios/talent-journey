@@ -1,0 +1,11 @@
+Hola:
+
+Te invitaron a unirte a {{ colegio }} en Talent Journey con el rol de {{ rol }}.
+
+Para aceptar, abre este enlace (sirve una sola vez y vence en {{ horas }} horas):
+
+{{ enlace }}
+
+Si no esperabas esta invitación, ignora este correo.
+
+— Talent Journey

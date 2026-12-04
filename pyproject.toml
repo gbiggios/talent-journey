@@ -9,6 +9,10 @@ dependencies = [
     "argon2-cffi>=25.1",
     "django-htmx>=1.29",
     "python-dotenv>=1.0",
+    "django-axes>=9.1",
+    "pyotp>=2.12",
+    "segno>=1.6",
+    "cryptography>=51",
 ]
 
 [dependency-groups]

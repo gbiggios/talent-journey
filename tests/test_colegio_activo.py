@@ -5,19 +5,24 @@ from django.urls import reverse
 from talent.auditoria.models import Evento
 from talent.colegios.models import Colegio, Membresia
 
-from .conftest import CLAVE, crear_usuario
+from .conftest import CLAVE, crear_usuario, entrar
 
 
 def _entrar(cliente, email, clave=CLAVE, **extra):
     return cliente.enviar(reverse("cuentas:entrar"), {"username": email, "password": clave}, **extra)
 
 
-def test_con_una_membresia_entra_directo_al_panel(cliente, admin_a, colegio_a):
-    respuesta = _entrar(cliente, "ADMIN.A@ejemplo.cl", follow=True)
+def test_con_una_membresia_entra_directo_al_panel(cliente, docente_a, colegio_a):
+    respuesta = _entrar(cliente, "DOCENTE.A@ejemplo.cl", follow=True)
     html = respuesta.content.decode()
     assert respuesta.redirect_chain[-1][0] == reverse("colegios:panel")
     assert "Colegio A" in html
-    assert Evento.objects.filter(accion=Evento.Accion.SESION_INICIADA, actor=admin_a).exists()
+    assert Evento.objects.filter(accion=Evento.Accion.SESION_INICIADA, actor=docente_a).exists()
+
+
+def test_una_administradora_pasa_primero_por_la_verificacion(cliente, admin_a):
+    respuesta = _entrar(cliente, admin_a.email, follow=True)
+    assert respuesta.redirect_chain[-1][0] == reverse("cuentas:configurar_mfa")
 
 
 def test_con_varias_membresias_elige_y_cambia_de_colegio(cliente, multi, colegio_a, colegio_b):
@@ -34,7 +39,7 @@ def test_con_varias_membresias_elige_y_cambia_de_colegio(cliente, multi, colegio
 
 
 def test_no_se_puede_activar_un_colegio_ajeno(cliente, admin_a, colegio_b):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.enviar(reverse("colegios:elegir"), {"colegio": colegio_b.pk})
     assert respuesta.status_code == 403
     assert "No tienes permiso" in respuesta.content.decode()
@@ -42,7 +47,7 @@ def test_no_se_puede_activar_un_colegio_ajeno(cliente, admin_a, colegio_b):
 
 
 def test_valor_invalido_al_elegir_colegio(cliente, admin_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     assert cliente.enviar(reverse("colegios:elegir"), {"colegio": "no-es-un-uuid"}).status_code == 403
 
 
@@ -55,7 +60,7 @@ def test_sin_membresias_vigentes_no_entra(cliente, db):
 
 
 def test_colegio_suspendido_corta_el_acceso_en_la_siguiente_peticion(cliente, admin_a, colegio_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     assert cliente.get(reverse("salas:lista")).status_code == 200
     Colegio.objects.filter(pk=colegio_a.pk).update(estado=Colegio.Estado.SUSPENDIDO)
     respuesta = cliente.get(reverse("salas:lista"), follow=True)
@@ -64,7 +69,7 @@ def test_colegio_suspendido_corta_el_acceso_en_la_siguiente_peticion(cliente, ad
 
 
 def test_membresia_desactivada_corta_el_acceso(cliente, admin_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     Membresia.objects.filter(usuario=admin_a).update(activa=False)
     respuesta = cliente.get(reverse("colegios:panel"))
     assert respuesta.status_code == 302 and respuesta.url == reverse("colegios:elegir")
@@ -84,7 +89,7 @@ def test_credenciales_incorrectas_mensaje_generico_y_auditoria(cliente, admin_a)
 
 
 def test_cerrar_sesion_solo_por_post(cliente, admin_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     assert cliente.get(reverse("cuentas:salir")).status_code == 405
     respuesta = cliente.enviar(reverse("cuentas:salir"))
     assert respuesta.status_code == 302

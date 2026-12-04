@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Cambiar contraseña</h1>
+<p class="text-body-secondary">Al cambiarla se cerrarán tus otras sesiones abiertas.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "_campo.html" with campo=form.old_password tipo="password" autofocus=True %}
+  {% include "_campo.html" with campo=form.new_password1 tipo="password" ayuda="Al menos 12 caracteres; que no sea común ni parecida a tu correo." %}
+  {% include "_campo.html" with campo=form.new_password2 tipo="password" %}
+  <button type="submit" class="btn btn-primary">Cambiar</button>
+  <a class="btn btn-link" href="{% url 'cuentas:cuenta' %}">Cancelar</a>
+</form>
+</div></div>
+{% endblock %}

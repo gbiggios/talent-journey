@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Recuperar contraseña</h1>
+<p>Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "_campo.html" with campo=form.email tipo="email" autofocus=True %}
+  <button type="submit" class="btn btn-primary">Enviar enlace</button>
+  <a class="btn btn-link" href="{% url 'cuentas:entrar' %}">Volver</a>
+</form>
+</div></div>
+{% endblock %}

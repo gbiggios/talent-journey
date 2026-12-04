@@ -1,0 +1,11 @@
+Hola:
+
+Recibimos una solicitud para cambiar la contraseña de tu cuenta en Talent Journey.
+
+Para elegir una nueva, abre este enlace (sirve una sola vez y vence en 1 hora):
+
+{{ protocol }}://{{ domain }}{% url 'cuentas:recuperar_confirmar' uidb64=uid token=token %}
+
+Si no fuiste tú, ignora este correo: tu contraseña no cambia.
+
+— Talent Journey

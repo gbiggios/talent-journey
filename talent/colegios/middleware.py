@@ -23,6 +23,11 @@ class ColegioActivoMiddleware:
             "/entrar/",
             "/salir/",
             "/elegir-colegio/",
+            # Cuenta propia (MFA, clave) e invitaciones no dependen de un colegio activo; el operador, que no
+            # pertenece a ninguno, configura aquí su verificación en dos pasos.
+            "/cuenta/",
+            "/invitacion/",
+            "/clave/recuperar/",
         )
 
     def __call__(self, request):

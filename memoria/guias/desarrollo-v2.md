@@ -4,6 +4,7 @@
 
 ```bash
 cp .env.example .env              # completar los valores aleatorios (ver comentarios del archivo)
+uv run python manage.py generar_llave_cifrado   # pegar el resultado en CIFRADO_LLAVES
 docker compose up -d db           # Postgres 17 en 127.0.0.1:5433
 uv sync                           # usa el Python 3.13 gestionado por uv (.python-version)
 uv run python manage.py migrate
@@ -23,6 +24,18 @@ uv run python manage.py runserver
 
 **Operador de plataforma:** se crea a mano con
 `uv run python manage.py createsuperuser`. Entra en `http://127.0.0.1:8000/<ADMIN_URL>/`.
+
+**Verificación en dos pasos en desarrollo:**
+- Administradoras y operador deben configurarla al entrar.
+- Sirve cualquier app TOTP, o un código generado con la clave que muestra la página:
+  `uv run --with pyotp python -c "import pyotp; print(pyotp.TOTP('CLAVE').now())"`.
+- Para volver a configurarla: acción "Restablecer la verificación en dos pasos" en Usuarios del panel de
+  plataforma, o borrar el `DispositivoTOTP` desde `manage.py shell`.
+
+**Correos en desarrollo:** se imprimen en la consola del servidor, codificados en *quoted-printable*: las líneas
+largas se cortan con `=` al final. Para copiar un enlace, unir esas líneas.
+
+**Bloqueo por intentos:** si te bloqueas probando, `uv run python manage.py axes_reset`.
 
 - Si Docker Desktop no está corriendo:
   `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"` y esperar a que `docker info` responda.
@@ -48,7 +61,11 @@ Para `check --deploy`: `DJANGO_SETTINGS_MODULE=config.settings.prod ALLOWED_HOST
   - hereda `ColegioModel` (`talent/colegios/models.py`);
   - su app va en `APPS_DE_COLEGIO` (`tests/rutas_con_id.py`);
   - se obtiene con `obtener_del_colegio_o_404()`.
-- **Ruta con `<uuid:pk>`:** se agrega a `RUTAS_CON_ID`. Si no, `test_toda_ruta_con_uuid_esta_en_la_matriz` falla.
+- **Ruta con `<uuid:pk>`:** se agrega a `RUTAS_CON_ID` con una fábrica que crea el objeto en un colegio. Si no,
+  `test_toda_ruta_con_uuid_esta_en_la_matriz` falla.
+- **Pruebas con sesión:** usar `entrar(cliente, usuario)` (de `tests/conftest.py`), que deja la sesión verificada si
+  la cuenta exige MFA. Para probar el segundo paso: `entrar(cliente, usuario, verificado=False)`.
+- **Datos sensibles nuevos:** se guardan con `CampoCifrado` (`talent/core/cifrado.py`).
 - **Vistas de colegio:** se protegen con `@requiere_rol(...)`. La lógica va en `services.py`.
 - **Auditoría:** las acciones sensibles llaman a `registrar_evento()` (sin datos personales en `detalle`).
 - **Pruebas:** el cliente `ClienteSeguro` (`tests/conftest.py`) valida CSRF. Para los POST se usa

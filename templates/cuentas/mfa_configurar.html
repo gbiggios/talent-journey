@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Verificación en dos pasos{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Configura la verificación en dos pasos</h1>
+{% if obligatoria %}<div class="alert alert-info" role="status">Tu cuenta tiene acceso a datos de estudiantes, por eso este paso es obligatorio.</div>{% endif %}
+<ol class="mb-4">
+  <li>Instala una app autenticadora en tu teléfono (por ejemplo Google Authenticator, Microsoft Authenticator o Aegis).</li>
+  <li>Escanea este código con la app:</li>
+</ol>
+<div class="qr mb-3" role="img" aria-label="Código QR para la app autenticadora">{{ qr|safe }}</div>
+<p class="small text-body-secondary">¿No puedes escanear? Ingresa esta clave a mano: <code class="clave-mfa">{{ secreto }}</code></p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "_campo.html" with campo=form.codigo autofocus=True ayuda="Escribe el código de 6 dígitos que muestra la app." %}
+  <button type="submit" class="btn btn-primary">Activar</button>
+</form>
+<form method="post" action="{% url 'cuentas:salir' %}" class="mt-3">{% csrf_token %}<button type="submit" class="btn btn-link px-0">Salir</button></form>
+</div></div>
+{% endblock %}

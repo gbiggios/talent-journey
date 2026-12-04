@@ -16,3 +16,17 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_NAME = "__Host-sesion"
 CSRF_COOKIE_NAME = "__Host-csrftoken"
+
+# Correo real obligatorio: invitaciones y recuperación de clave dependen de él (spec 002).
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": env("EMAIL_HOST", obligatorio=True),
+            "port": int(env("EMAIL_PORT", "587")),
+            "username": env("EMAIL_HOST_USER", ""),
+            "password": env("EMAIL_HOST_PASSWORD", ""),
+            "use_tls": True,
+        },
+    }
+}

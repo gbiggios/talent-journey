@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+{% if validlink %}
+  <h1 class="h3 mb-3">Elige tu nueva contraseña</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_campo.html" with campo=form.new_password1 tipo="password" autofocus=True ayuda="Al menos 12 caracteres; que no sea común ni parecida a tu correo." %}
+    {% include "_campo.html" with campo=form.new_password2 tipo="password" %}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+  </form>
+{% else %}
+  <h1 class="h3 mb-3">El enlace no es válido</h1>
+  <p>El enlace ya se usó o venció. <a href="{% url 'cuentas:recuperar' %}">Pide uno nuevo</a>.</p>
+{% endif %}
+</div></div>
+{% endblock %}

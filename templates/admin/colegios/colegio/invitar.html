@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Se enviará un enlace de un solo uso (vence en 72 horas). La persona elegirá su propia contraseña y deberá
+configurar la verificación en dos pasos.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Enviar invitación">
+</form>
+{% endblock %}

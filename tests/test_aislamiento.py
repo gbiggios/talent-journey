@@ -11,8 +11,8 @@ from talent.catalogos.models import Sala
 from talent.colegios.contexto import AccesoEntreColegios, ColegioNoDefinido, colegio_actual, en_colegio
 from talent.colegios.models import ColegioManager, ColegioModel
 
-from .conftest import crear_sala
-from .rutas_con_id import APPS_DE_COLEGIO, RUTAS_CON_ID
+from .conftest import crear_sala, entrar
+from .rutas_con_id import APPS_DE_COLEGIO, MODELOS_DE_COLEGIO_SUELTOS, RUTAS_CON_ID
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -50,7 +50,7 @@ def test_no_se_puede_guardar_ni_borrar_un_objeto_de_otro_colegio(sala_a, colegio
 
 
 def test_el_contexto_se_limpia_despues_de_cada_peticion(cliente, admin_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     assert cliente.get(reverse("salas:lista")).status_code == 200
     assert colegio_actual() is None
 
@@ -59,18 +59,17 @@ def test_el_contexto_se_limpia_despues_de_cada_peticion(cliente, admin_a):
 
 
 def test_todo_modelo_de_colegio_hereda_colegiomodel():
-    for etiqueta in APPS_DE_COLEGIO:
-        for modelo in apps.get_app_config(etiqueta).get_models():
-            assert issubclass(modelo, ColegioModel), f"{modelo.__name__} no hereda ColegioModel"
-            assert isinstance(modelo._default_manager, ColegioManager), (
-                f"{modelo.__name__} sin ColegioManager"
-            )
+    modelos = [m for etiqueta in APPS_DE_COLEGIO for m in apps.get_app_config(etiqueta).get_models()]
+    for modelo in modelos + MODELOS_DE_COLEGIO_SUELTOS:
+        assert issubclass(modelo, ColegioModel), f"{modelo.__name__} no hereda ColegioModel"
+        assert isinstance(modelo._default_manager, ColegioManager), f"{modelo.__name__} sin ColegioManager"
 
 
 def test_sin_aislamiento_solo_se_usa_en_modulos_permitidos():
     permitidos = {
         RAIZ / "talent" / "colegios" / "models.py",
         RAIZ / "talent" / "colegios" / "permisos.py",
+        RAIZ / "talent" / "cuentas" / "invitaciones.py",  # aceptar: aún no hay colegio activo (spec 002, R5)
     }
     infractores = [
         str(archivo.relative_to(RAIZ))
@@ -104,24 +103,25 @@ CASOS = [(ruta, metodo) for ruta, (_, metodos) in RUTAS_CON_ID.items() for metod
 
 @pytest.mark.parametrize(("ruta", "metodo"), CASOS)
 def test_matriz_otro_colegio_responde_404_y_no_cambia_nada(cliente, colegio_a, admin_b, ruta, metodo):
-    modelo, _ = RUTAS_CON_ID[ruta]
-    objeto = crear_sala(colegio_a, "Gimnasio")
-    antes = modelo.sin_aislamiento.filter(pk=objeto.pk).values().get()
+    fabrica, _ = RUTAS_CON_ID[ruta]
+    objeto = fabrica(colegio_a)
+    modelo = type(objeto)
+    antes = modelo._base_manager.filter(pk=objeto.pk).values().get()
 
-    cliente.force_login(admin_b)
+    entrar(cliente, admin_b)
     url = reverse(ruta, kwargs={"pk": objeto.pk})
     respuesta = cliente.get(url) if metodo == "GET" else cliente.enviar(url, {"nombre": "Robada"})
 
     assert respuesta.status_code == 404
     assert "No encontramos" in respuesta.content.decode()
-    assert modelo.sin_aislamiento.filter(pk=objeto.pk).values().get() == antes
+    assert modelo._base_manager.filter(pk=objeto.pk).values().get() == antes
     assert Evento.objects.filter(
         accion=Evento.Accion.ACCESO_OTRO_COLEGIO_DENEGADO, recurso_id=str(objeto.pk), actor=admin_b
     ).exists()
 
 
 def test_recurso_inexistente_responde_igual_que_uno_ajeno(cliente, admin_b):
-    cliente.force_login(admin_b)
+    entrar(cliente, admin_b)
     respuesta = cliente.get(reverse("salas:editar", kwargs={"pk": "00000000-0000-4000-8000-000000000000"}))
     assert respuesta.status_code == 404
     assert not Evento.objects.filter(accion=Evento.Accion.ACCESO_OTRO_COLEGIO_DENEGADO).exists()

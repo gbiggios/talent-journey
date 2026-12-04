@@ -7,6 +7,8 @@ from django.urls import reverse
 
 from talent.core.views import error_500
 
+from .conftest import entrar
+
 
 def test_cabeceras_de_seguridad(cliente, db):
     respuesta = cliente.get(reverse("cuentas:entrar"))
@@ -29,7 +31,7 @@ def test_el_nonce_de_la_cabecera_es_el_de_los_scripts(cliente, db):
 
 
 def test_sin_estilos_ni_scripts_en_linea_ni_recursos_externos(cliente, admin_a, sala_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     for url in (reverse("colegios:panel"), reverse("salas:lista"), reverse("salas:nueva")):
         html = cliente.get(url).content.decode()
         assert " style=" not in html
@@ -45,14 +47,14 @@ def test_pagina_404_en_espanol(cliente, db):
 
 
 def test_pagina_403_en_espanol(cliente, docente_a):
-    cliente.force_login(docente_a)
+    entrar(cliente, docente_a)
     respuesta = cliente.get(reverse("salas:lista"))
     assert respuesta.status_code == 403
     assert "No tienes permiso" in respuesta.content.decode()
 
 
 def test_formulario_vencido_muestra_pagina_propia(cliente, admin_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.post(reverse("salas:nueva"), {"nombre": "Sin token"})
     assert respuesta.status_code == 403
     assert "El formulario venció" in respuesta.content.decode()

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Revisa tu correo{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<h1 class="h3 mb-3">Revisa tu correo</h1>
+<p>Si la cuenta existe, te enviamos un correo con un enlace para elegir una contraseña nueva. El enlace vence en 1 hora.</p>
+<a class="btn btn-link px-0" href="{% url 'cuentas:entrar' %}">Volver a entrar</a>
+</div></div>
+{% endblock %}

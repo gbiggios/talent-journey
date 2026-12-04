@@ -45,24 +45,24 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - **A-12 · Duplicados dan 500** en vez de un mensaje: RUT de estudiante (crear/editar), RUT de docente al editar.
 - **A-13 · Carga Excel todo-o-nada**: un RUT existente → 500 y no carga ninguna fila; columnas mal nombradas →
   `KeyError`; archivo corrupto → `ValueError`; sin rollback; el archivo queda en `uploads/`; RUT sin normalizar.
-- **A-14 · Credenciales duplicadas y desincronizadas.** `DOCENTE.contraseña` no se usa para entrar (columna muerta)
+- ✅ *(v2, spec 002)* **A-14 · Credenciales duplicadas y desincronizadas.** `DOCENTE.contraseña` no se usa para entrar (columna muerta)
   y cada edición la pisa con el hash del RUT; editar el RUT no cambia `User.username` (no puede entrar con el nuevo);
   crear docente hace dos commits (si falla el segundo queda docente sin usuario y se muestra el SQL crudo).
 - **A-15 · Asignaciones sin validar**: `taller_id` o estudiantes inexistentes crean huérfanos que luego dan 500 en
   `load_students`; no avisa choque de horario (mismo alumno en dos talleres a la misma hora).
 - **A-16 · "Crear múltiples clases" sin validar**: duplica clases si se repite el rango; día fuera de la lista → 500;
   fin < inicio no avisa; acepta un día distinto al horario del taller; sin mensaje de éxito.
-- **A-17 · Perfiles aceptan usuario/clave vacíos**; no se puede vincular un perfil a un docente; un usuario sin
+- ✅ *(v2, spec 002)* **A-17 · Perfiles aceptan usuario/clave vacíos**; no se puede vincular un perfil a un docente; un usuario sin
   rol entra a `/docente`.
 
 ## Cuentas y seguridad
 
-- **A-20 · Clave inicial = RUT, sin cambio obligatorio**, y el docente no tiene enlace a "Cambiar contraseña".
-- **A-21 · Docente desactivado sigue entrando** (`activo` no se revisa en ningún lado) y aparece en los select.
-- **A-22 · Login sin límite de intentos** y con enumeración por tiempo (~700 ms usuario existente vs ~2 ms inexistente).
-- **A-23 · Cambio de clave sin política** (acepta "1"); POST sin campos → 400; no invalida otras sesiones.
+- ✅ *(v2, spec 002)* **A-20 · Clave inicial = RUT, sin cambio obligatorio**, y el docente no tiene enlace a "Cambiar contraseña".
+- ✅ *(v2, spec 002)* **A-21 · Docente desactivado sigue entrando** (`activo` no se revisa en ningún lado) y aparece en los select.
+- ✅ *(v2, spec 002)* **A-22 · Login sin límite de intentos** y con enumeración por tiempo (~700 ms usuario existente vs ~2 ms inexistente).
+- ✅ *(v2, spec 002)* **A-23 · Cambio de clave sin política** (acepta "1"); POST sin campos → 400; no invalida otras sesiones.
 - ✅ *(v2, spec 001)* **A-24 · Logout por GET** (CSRF de logout).
-- **A-25 · Login no normaliza el RUT** (puntos, espacios, `k`) ni respeta `?next=`.
+- ✅ *(v2, spec 002)* **A-25 · Login no normaliza el RUT** (puntos, espacios, `k`) ni respeta `?next=`.
 
 ## Modelo
 

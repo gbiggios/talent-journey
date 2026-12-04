@@ -11,6 +11,8 @@ from talent.catalogos.models import Sala
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Colegio
 
+from .conftest import entrar
+
 PANEL = f"/{settings.ADMIN_URL}/"
 
 
@@ -41,7 +43,7 @@ def test_la_base_de_datos_rechaza_modificar_eventos(evento, sql):
 
 
 def test_evento_trae_todos_los_campos(cliente, admin_a, colegio_a):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     cliente.enviar(reverse("salas:nueva"), {"nombre": "Taller"})
     evento = Evento.objects.get(accion=Evento.Accion.SALA_CREADA)
     with en_colegio(colegio_a):
@@ -56,11 +58,11 @@ def test_evento_trae_todos_los_campos(cliente, admin_a, colegio_a):
 
 
 def test_el_panel_de_plataforma_es_solo_para_el_operador(cliente, otro_cliente, admin_a, operador):
-    cliente.force_login(admin_a)
+    entrar(cliente, admin_a)
     respuesta = cliente.get(PANEL)
     assert respuesta.status_code == 302 and "login" in respuesta.url
 
-    otro_cliente.force_login(operador)
+    entrar(otro_cliente, operador)
     assert otro_cliente.get(PANEL).status_code == 200
 
 
@@ -83,7 +85,7 @@ def test_las_salas_no_se_ven_en_el_panel_de_plataforma():
 
 def test_los_cambios_del_operador_quedan_auditados(otro_cliente, operador):
     colegio = Colegio.objects.create(nombre="Colegio Nuevo")
-    otro_cliente.force_login(operador)
+    entrar(otro_cliente, operador)
     url = reverse("admin:colegios_colegio_change", args=[colegio.pk])
     datos = {
         "nombre": "Colegio Nuevo",
