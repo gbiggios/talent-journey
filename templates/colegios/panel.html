@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">{{ colegio_activo.nombre }}</h1>
+<p class="text-body-secondary mb-4">Hola, {{ user.nombre }} · {{ membresia_activa.get_rol_display }}</p>
+
+<div class="row g-3">
+  {% if membresia_activa.rol == "admin_colegio" %}
+    <div class="col-sm-6 col-lg-4">
+      <a class="card h-100 text-decoration-none" href="{% url 'salas:lista' %}">
+        <div class="card-body">
+          <h2 class="h5 card-title">Salas</h2>
+          <p class="card-text text-body-secondary">Espacios donde se dictan los talleres.</p>
+        </div>
+      </a>
+    </div>
+  {% else %}
+    <div class="col-md-8">
+      <div class="alert alert-info" role="status">
+        Tus talleres, clases y asistencia estarán disponibles aquí muy pronto.
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

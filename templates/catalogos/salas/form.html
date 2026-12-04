@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="col-md-8 col-lg-6">
+  <h1 class="h3 mb-4">{{ titulo }}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% with campo=form.nombre %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        <input type="text" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" maxlength="80"
+               class="form-control{% if campo.errors %} is-invalid{% endif %}" value="{{ campo.value|default:'' }}"
+               {% if campo.errors %}aria-describedby="{{ campo.id_for_label }}-error"{% endif %} required autofocus>
+        {% for error in campo.errors %}
+          <div class="invalid-feedback" id="{{ campo.id_for_label }}-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endwith %}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" href="{% url 'salas:lista' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

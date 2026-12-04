@@ -1,0 +1,80 @@
+# Verificación continua (plan de seguridad §12, FR-025). Si algo falla, el cambio no se integra.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_DB: talent
+          POSTGRES_USER: talent
+          # Contenedor efímero, solo accesible dentro del runner: sin contraseña fija en el repo.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U talent -d talent"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+
+    env:
+      ADMIN_URL: plataforma-ci
+      POSTGRES_DB: talent
+      POSTGRES_USER: talent
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Claves aleatorias de un solo uso (nada fijo en el repo)
+        run: |
+          for var in DJANGO_SECRET_KEY AUDITORIA_HMAC_KEY POSTGRES_PASSWORD; do
+            valor=$(python3 -c "import secrets; print(secrets.token_urlsafe(40))")
+            echo "::add-mask::$valor"
+            echo "$var=$valor" >> "$GITHUB_ENV"
+          done
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Dependencias (exactas según uv.lock)
+        run: uv sync --locked --managed-python
+
+      - name: Estilo (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Pruebas (incluye matriz de aislamiento y contrato)
+        run: uv run pytest
+
+      - name: Migraciones al día
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: Configuración de producción (check --deploy)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          ALLOWED_HOSTS: talent.ejemplo.cl
+        run: uv run python manage.py check --deploy --fail-level WARNING
+
+      - name: Análisis estático de seguridad (bandit)
+        run: uv run bandit -q -r talent config -c pyproject.toml
+
+      - name: Vulnerabilidades en dependencias (pip-audit)
+        run: |
+          uv export --no-dev --no-hashes --format requirements-txt > requisitos-auditoria.txt
+          uv run pip-audit -r requisitos-auditoria.txt --strict
+
+      - name: Secretos (detect-secrets contra la baseline auditada)
+        run: git ls-files -z | grep -zv -E '^(uv\.lock|static/vendor/)' | xargs -0 uv run detect-secrets-hook --baseline .secrets.baseline

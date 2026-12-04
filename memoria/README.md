@@ -25,8 +25,9 @@ tema: si hay que actualizar algo, se edita el que corresponde en vez de crear un
 
 ## Guías
 
-- [Desarrollo](guias/desarrollo.md): v1 Flask (levantar, datos de demo, pruebas con CSRF, capturas). La guía de la
-  v2 se escribe en la spec 001.
+- [Desarrollo v2](guias/desarrollo-v2.md): levantar (Docker + uv), usuarios de demo, verificar como CI, reglas al
+  agregar código (aislamiento, matriz, CSP), capturas.
+- [Desarrollo v1](guias/desarrollo.md): la versión Flask congelada en `v1-flask`.
 
 ## Specs
 

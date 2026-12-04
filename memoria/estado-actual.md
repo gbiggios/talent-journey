@@ -4,23 +4,34 @@
 
 ## Dónde estamos
 
-- **v1 (Flask)** rescatada, auditada y congelada en el tag `v1-flask` (rama `main` del repo
-  `github.com/gbiggios/talent-journey`). Funciona en local, pero varios flujos centrales están rotos
-  ([auditoría](auditoria-2026-12.md)).
-- **Decisión (D12–D17):** el producto pasa a ser un **SaaS multi-colegio en Django**. Se trabaja en la rama
-  `v2-django`.
-- Listos: constitución **v2.0.0**, [plan de seguridad](plan-seguridad.md) y [roadmap v2](roadmap.md). Aún no hay
-  código Django ni specs creadas.
-- Ley 21.719: entra en vigencia el **15-10-2027** (Ley 21.855). La meta es que el piloto ya la cumpla.
+- **v2 (SaaS en Django), rama `v2-django`:** la **spec 001 — Base Django y aislamiento — está cerrada.** Incluye:
+  - colegios y membresías, con aislamiento falla-cerrada;
+  - salas como primera entidad por colegio;
+  - auditoría inmutable;
+  - CSP estricta y páginas de error en español;
+  - CI de seguridad.
+
+  Verificación: 55 pruebas en verde, guion de navegador (14/14) y CI local completo. Detalle en el
+  [historial](historial.md).
+- **v1 (Flask)** congelada en el tag `v1-flask` (y en `main` hasta la fusión).
+- Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **001 — Base Django y aislamiento**: proyecto, Docker Compose con Postgres, `Colegio` + `ColegioModel` +
-   middleware, matriz de aislamiento, auditoría, cabeceras/CSP y CI de seguridad.
-2. Spec 002 — Cuentas y acceso.
+1. Spec **002 — Cuentas y acceso**:
+   - invitaciones por correo (adiós a que el operador fije claves);
+   - MFA para administradores;
+   - bloqueo por intentos (django-axes);
+   - recuperación de clave;
+   - cierre de sesiones al cambiar la clave.
 
-## Pendientes fuera del código
+## Pendientes y riesgos conocidos
 
-- Contactar al colegio original (o a otro) como candidato a piloto.
-- Revisión legal del contrato de encargo y la política de privacidad antes del piloto (plan §9).
-- En GitGuardian, marcar como falso positivo el incidente de las claves de demo.
+- **Riesgo aceptado hasta la spec 002:** sin bloqueo por intentos ni MFA (solo hay entorno local).
+- **CI:** está escrito pero aún no corre en GitHub hasta hacer push de la rama. Revisar el primer run.
+- **GitHub, a mano:** activar *Secret scanning* y *Push protection* (quickstart de la spec 001).
+- **Django:** subir a 6.2 LTS cuando salga (abril 2027), antes del piloto (D18).
+- **Fuera del código:**
+  - candidato a colegio piloto;
+  - revisión legal (plan §9);
+  - marcar el incidente de GitGuardian como falso positivo.

@@ -1,0 +1,8 @@
+# Finales de línea LF en el repo (CI corre en Linux).
+* text=auto eol=lf
+
+# Dependencias vendorizadas: byte a byte iguales al original (sus SHA-384 están en static/vendor/VERSIONS.md).
+static/vendor/** -text
+
+*.png binary
+*.xlsx binary

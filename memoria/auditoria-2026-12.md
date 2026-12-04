@@ -61,7 +61,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - **A-21 · Docente desactivado sigue entrando** (`activo` no se revisa en ningún lado) y aparece en los select.
 - **A-22 · Login sin límite de intentos** y con enumeración por tiempo (~700 ms usuario existente vs ~2 ms inexistente).
 - **A-23 · Cambio de clave sin política** (acepta "1"); POST sin campos → 400; no invalida otras sesiones.
-- **A-24 · Logout por GET** (CSRF de logout).
+- ✅ *(v2, spec 001)* **A-24 · Logout por GET** (CSRF de logout).
 - **A-25 · Login no normaliza el RUT** (puntos, espacios, `k`) ni respeta `?next=`.
 
 ## Modelo
@@ -100,15 +100,15 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Operación
 
-- **A-60 · `logging.basicConfig(DEBUG)` al importar** `historial_asistencia.py`: todo el logging en DEBUG.
-- **A-61 · Sin páginas de error en español** (403/404/500/CSRF muestran Werkzeug en inglés); el token CSRF caduca a
+- ✅ *(v2, spec 001)* **A-60 · `logging.basicConfig(DEBUG)` al importar** `historial_asistencia.py`: todo el logging en DEBUG.
+- ✅ *(v2, spec 001)* **A-61 · Sin páginas de error en español** (403/404/500/CSRF muestran Werkzeug en inglés); el token CSRF caduca a
   1 h y se pierde el texto de una bitácora larga (*sin verificar en tiempo real*).
-- **A-62 · Sin migraciones**: cualquier cambio de esquema obliga a borrar la BD.
+- ✅ *(v2, spec 001)* **A-62 · Sin migraciones**: cualquier cambio de esquema obliga a borrar la BD.
 - **A-63 · No listo para desplegar**: sin servidor WSGI, cookies sin `Secure`/`SameSite`, sin `ProxyFix`, README sin
   instrucciones de despliegue.
-- **A-64 · Fechas dependen de la zona horaria del servidor** (`datetime.now()`/`date.today()` sin TZ) (*sin verificar*).
+- ✅ *(v2, spec 001)* **A-64 · Fechas dependen de la zona horaria del servidor** (`datetime.now()`/`date.today()` sin TZ) (*sin verificar*).
 - **A-65 · README promete funciones que hoy no funcionan** (asistencia y planificación del docente, cambio de clave).
-- **A-66 · Sin pruebas automatizadas versionadas.**
+- ✅ *(v2, spec 001)* **A-66 · Sin pruebas automatizadas versionadas.**
 
 ## Funcionalidades que faltan
 

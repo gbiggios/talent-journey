@@ -1,0 +1,46 @@
+[project]
+name = "talent-journey"
+version = "2.0.0.dev0"
+description = "Plataforma SaaS para gestionar talleres extraprogramáticos (ACLE) de colegios"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "psycopg[binary]>=3.3",
+    "argon2-cffi>=25.1",
+    "django-htmx>=1.29",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.14",
+    "ruff>=0.14",
+    "bandit>=1.8",
+    "pip-audit>=2.9",
+    "detect-secrets>=1.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = [".specify", ".claude", "**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S"]
+ignore = ["S101"]  # assert en pruebas
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]  # contraseñas de prueba sintéticas
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "migrations"]

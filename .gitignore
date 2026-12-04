@@ -2,16 +2,26 @@
 .venv/
 venv/
 
-# Secretos
+# Secretos (solo se versiona .env.example)
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 
-# Base de datos local
-instance/
+# Django
+/staticfiles/
+/media/
+*.sqlite3
 *.db
+instance/
+
+# Artefactos locales (capturas, logs, builds)
+build/
 
 # Editor / SO
 .vscode/

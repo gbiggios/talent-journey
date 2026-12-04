@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Elegir colegio{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">¿En qué colegio vas a trabajar?</h1>
+{% if membresias %}
+  <div class="list-group col-md-8 col-lg-6">
+    {% for m in membresias %}
+      <form method="post" class="list-group-item d-flex justify-content-between align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="colegio" value="{{ m.colegio_id }}">
+        <span>
+          <strong>{{ m.colegio.nombre }}</strong><br>
+          <small class="text-body-secondary">{{ m.get_rol_display }}</small>
+        </span>
+        <button type="submit" class="btn btn-sm {% if colegio_activo and colegio_activo.pk == m.colegio_id %}btn-secondary{% else %}btn-primary{% endif %}">
+          {% if colegio_activo and colegio_activo.pk == m.colegio_id %}Activo{% else %}Entrar{% endif %}
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-warning col-md-8" role="alert">
+    No tienes acceso a ningún colegio activo. Si crees que es un error, contacta al administrador de tu colegio.
+  </div>
+{% endif %}
+{% endblock %}

@@ -53,3 +53,15 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   cumple la Ley 21.719 desde el primer día aunque entre en vigencia el **15-10-2027** (postergada por la Ley 21.855,
   publicada el 23-11-2026). Talent Journey actúa como encargado y cada colegio como responsable. *Motivo:* se tratan
   datos de menores de edad de varios colegios.
+
+## Spec 001 (2026-12-04)
+
+- **D18 — Django 6.1 con CSP nativa; subir a 6.2 LTS antes del piloto.** *Motivo:* Django 6 trae Content Security
+  Policy con nonce sin dependencias extra; 6.1 tiene parches hasta después de 6.2 LTS (abril 2027).
+- **D19 — En la rama `v2-django` se retira el código Flask** (sigue íntegro en el tag `v1-flask`). *Motivo:* dos apps
+  en la misma raíz confunden pytest, ruff y CI; la importación de la v1 (spec 007) lee su base SQLite, no su código.
+- **D20 — CI sin secretos literales:** las claves de CI se generan al azar en cada ejecución y el Postgres efímero
+  usa `trust`. *Motivo:* los valores "ficticios" en el YAML los marcan los escáneres de secretos (y GitGuardian),
+  igual que pasó con las claves de demo (D07).
+- **D21 — Frontend vendorizado byte a byte** (`static/vendor/`, hashes en `VERSIONS.md`, `.gitattributes` sin
+  conversión de finales de línea). *Motivo:* CSP `'self'` sin CDN; la conversión CRLF de git cambiaría los hashes.

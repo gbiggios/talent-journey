@@ -1,83 +1,50 @@
 # Talent Journey
 
-Aplicación web para gestionar los talleres extraprogramáticos (ACLE) de un colegio:
-docentes, estudiantes, salas, talleres, clases, asistencia, bitácoras y planificaciones mensuales.
+Plataforma web (SaaS) para que **colegios** gestionen sus talleres extraprogramáticos (ACLE): docentes, estudiantes,
+salas, talleres, clases, asistencia, bitácoras y planificaciones. Cada colegio trabaja en su propio espacio,
+**aislado de los demás**, y la plataforma se diseña para cumplir la ley chilena de protección de datos personales
+(Ley 21.719), porque trata datos de menores de edad.
 
-Proyecto de título de **Analista Programador, INACAP (2024)**, desarrollado para un colegio real
-y desplegado en su momento en Render + AWS RDS.
+> **Estado:** v2 en construcción (rama `v2-django`). La **v1** —mi proyecto de título de Analista Programador,
+> INACAP 2024, hecho en Flask para un solo colegio— está congelada en el tag
+> [`v1-flask`](https://github.com/gbiggios/talent-journey/tree/v1-flask).
 
-## Capturas
+## Qué hay hoy (spec 001)
 
-| Panel de administración | Informe de asistencia por taller y mes |
-|---|---|
-| ![Dashboard del administrador](docs/capturas/admin-dashboard.png) | ![Informe general de asistencia](docs/capturas/admin-informe-general.png) |
-| **Reporte de asistencia por clase** | **Planificaciones mensuales (admin)** |
-| ![Reporte de asistencia](docs/capturas/admin-asistencias.png) | ![Planificaciones del taller](docs/capturas/admin-planificaciones.png) |
-| **Docente: asistencia y bitácora de una clase** | **Docente: planificaciones de su taller** |
-| ![Detalle de clase del docente](docs/capturas/docente-clase.png) | ![Planificaciones del docente](docs/capturas/docente-planificaciones.png) |
-
-*Datos de demo generados con `seed.py`.*
-
-## Funcionalidades
-
-**Administrador**
-- CRUD de docentes (crea su usuario automáticamente), estudiantes, salas y talleres
-- Carga masiva de estudiantes desde Excel (`data/plantilla_estudiantes.xlsx`)
-- Asignación de estudiantes a talleres
-- Programación de clases (individuales o en serie) y suspensión con aviso por correo
-- Toma de asistencia, historial y porcentaje mensual por taller
-- Revisión de planificaciones mensuales y bitácoras
-- Exportes a Excel (asistencia, bitácoras, planificaciones)
-- Gestión de perfiles de usuario
-
-**Docente**
-- Ve solo sus talleres y clases
-- Registra asistencia y bitácora de cada clase
-- Crea y edita la planificación mensual de sus talleres
+- **Multi-colegio con aislamiento falla-cerrada.** Toda consulta de datos de un colegio exige saber de qué colegio es
+  y, si no lo sabe, se rechaza. Un recurso de otro colegio responde 404.
+- **Pruebas que lo verifican en cada push:**
+  - una matriz de aislamiento recorre todas las rutas con identificador como usuario de otro colegio;
+  - una prueba de contrato falla si alguien agrega una entidad sin protección.
+- **Auditoría inmutable:** la aplicación no permite modificar eventos, y un trigger de PostgreSQL rechaza `UPDATE`
+  y `DELETE`.
+- **Cuentas:** login por correo con hash Argon2; un usuario puede trabajar en varios colegios y elige el activo.
+- **Protecciones del navegador:** CSP estricta sin `unsafe-inline` (Django 6 nativo, con nonce) y sin CDN.
+- **Interfaz:** páginas de error y mensajes en español.
+- **Panel de plataforma:** reservado al operador, en una ruta no predecible.
+- **CI:** pruebas, ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy`.
 
 ## Stack
 
-Python · Flask 3 · SQLAlchemy · Flask-Login · Flask-WTF (CSRF) · Jinja2 · Bootstrap 4 · jQuery · pandas/openpyxl
-
-Base de datos SQLite en local; cualquier motor compatible con SQLAlchemy vía `SQLALCHEMY_DATABASE_URI`.
+Python 3.13 · Django 6.1 · PostgreSQL 17 · htmx 2 · Bootstrap 5 · uv · pytest · Docker Compose.
+Server-rendered, sin frontend separado ([por qué](memoria/decisiones.md)).
 
 ## Correr en local
 
+Requisitos: Docker Desktop y [uv](https://docs.astral.sh/uv/).
+
 ```bash
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
-pip install -r requirements.txt
-copy .env.example .env            # y completar SECRET_KEY
-python seed.py                    # crea la BD con datos de demo (--reset para recargar)
-python run.py                     # http://127.0.0.1:5000
+cp .env.example .env              # completar DJANGO_SECRET_KEY, ADMIN_URL, AUDITORIA_HMAC_KEY y POSTGRES_PASSWORD
+docker compose up -d db
+uv sync
+uv run python manage.py migrate
+uv run python manage.py datos_demo # colegios y usuarios 100 % ficticios (@ejemplo.cl)
+uv run python manage.py runserver  # http://127.0.0.1:8000
+uv run pytest                      # pruebas, incluida la matriz de aislamiento
 ```
 
-Usuarios de demo:
+## Documentación
 
-| Rol      | Usuario      | Contraseña |
-|----------|--------------|------------|
-| Admin    | `admin`      | la que definas en `DEMO_ADMIN_PASSWORD` (`.env`); si la dejas vacía, `seed.py` genera una y la muestra al terminar |
-| Docente  | `11111111-1` | su RUT (`11111111-1`) |
-
-Los docentes creados desde el panel usan su RUT como usuario y contraseña inicial.
-
-## Estructura
-
-```
-app/
-  routes/admin/   panel de administración (un blueprint por módulo)
-  routes/user/    panel del docente (+ permisos.py: control de acceso por taller)
-  templates/      vistas Jinja
-  models.py       modelos SQLAlchemy
-config.py         configuración desde .env
-seed.py           datos de demo
-data/             plantilla Excel para carga de estudiantes
-```
-
-## Seguridad
-
-- Contraseñas con hash PBKDF2 (Werkzeug)
-- Protección CSRF en formularios y peticiones AJAX
-- Control de acceso por rol: todo `/admin` exige administrador en un solo punto (`before_request`)
-- Control por propiedad: un docente solo accede a sus talleres, clases y planificaciones
-- Secretos fuera del código (`.env`, no versionado)
+- [`memoria/`](memoria/README.md): estado, decisiones, roadmap y el
+  [**plan de seguridad y protección de datos**](memoria/plan-seguridad.md).
+- [`specs/`](specs/): especificaciones con Spec Kit (spec, plan, tareas y modelado de amenazas por funcionalidad).

@@ -1,0 +1,22 @@
+<tr id="sala-{{ sala.pk }}" {% if not sala.activa %}class="text-body-secondary"{% endif %}>
+  <td>{{ sala.nombre }}{% if aviso %} <small class="text-success ms-2" role="status">{{ aviso }}</small>{% endif %}</td>
+  <td>
+    {% if sala.activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}
+  </td>
+  <td class="text-end">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'salas:editar' sala.pk %}">Editar</a>
+    {% if sala.activa %}
+      <form method="post" action="{% url 'salas:desactivar' sala.pk %}" class="d-inline"
+            hx-post="{% url 'salas:desactivar' sala.pk %}" hx-target="closest tr" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Desactivar</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'salas:reactivar' sala.pk %}" class="d-inline"
+            hx-post="{% url 'salas:reactivar' sala.pk %}" hx-target="closest tr" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-success">Reactivar</button>
+      </form>
+    {% endif %}
+  </td>
+</tr>

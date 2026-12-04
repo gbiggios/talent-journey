@@ -1,0 +1,115 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models.functions import Lower
+
+from .contexto import AccesoEntreColegios, requerir_colegio_actual
+
+
+class Colegio(models.Model):
+    """Cliente de la plataforma: dueño de todos sus datos."""
+
+    class Estado(models.TextChoices):
+        ACTIVO = "activo", "Activo"
+        SUSPENDIDO = "suspendido", "Suspendido"
+
+    class Plan(models.TextChoices):
+        PILOTO = "piloto", "Piloto"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    nombre = models.CharField(max_length=150)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.ACTIVO)
+    plan = models.CharField(max_length=20, choices=Plan.choices, default=Plan.PILOTO)
+    # Se guardan desde ya para no cambiar el modelo cuando llegue el cobro (D15); se aplican en la spec 009.
+    limite_estudiantes = models.PositiveIntegerField(default=1000)
+    limite_talleres = models.PositiveIntegerField(default=50)
+    fecha_alta = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "colegio"
+        verbose_name_plural = "colegios"
+        ordering = ["nombre"]
+        constraints = [models.UniqueConstraint(Lower("nombre"), name="colegio_nombre_unico")]
+
+    def __str__(self):
+        return self.nombre
+
+    @property
+    def activo(self):
+        return self.estado == self.Estado.ACTIVO
+
+
+class MembresiaQuerySet(models.QuerySet):
+    def vigentes(self):
+        """Membresía activa, de un usuario activo, en un colegio activo."""
+        return self.filter(activa=True, usuario__is_active=True, colegio__estado=Colegio.Estado.ACTIVO)
+
+
+class Membresia(models.Model):
+    """Pertenencia de un usuario a un colegio, con un rol."""
+
+    class Rol(models.TextChoices):
+        ADMIN_COLEGIO = "admin_colegio", "Administrador de colegio"
+        DOCENTE = "docente", "Docente"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="membresias")
+    colegio = models.ForeignKey(Colegio, on_delete=models.PROTECT, related_name="membresias")
+    rol = models.CharField(max_length=20, choices=Rol.choices)
+    activa = models.BooleanField(default=True)
+    fecha_alta = models.DateTimeField(auto_now_add=True)
+
+    objects = MembresiaQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "membresía"
+        verbose_name_plural = "membresías"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "colegio"], name="membresia_unica_por_colegio")
+        ]
+
+    def __str__(self):
+        return f"{self.usuario} · {self.colegio} ({self.get_rol_display()})"
+
+
+class ColegioManager(models.Manager):
+    """Manager por defecto de todo dato de colegio: filtra por el colegio activo y falla si no lo hay."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(colegio=requerir_colegio_actual())
+
+
+class ColegioModel(models.Model):
+    """Base de todo modelo con datos de un colegio (constitución, principio I).
+
+    - `objects` (por defecto) solo ve el colegio activo y falla sin contexto.
+    - `sin_aislamiento` ve todos los colegios: uso restringido a módulos de plataforma y auditoría
+      (lo verifica tests/test_aislamiento.py).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    colegio = models.ForeignKey(Colegio, on_delete=models.PROTECT, editable=False, related_name="+")
+    creado = models.DateTimeField(auto_now_add=True)
+    modificado = models.DateTimeField(auto_now=True)
+
+    objects = ColegioManager()
+    # ruff confunde este manager con un campo; el manager por defecto lo fija Meta.default_manager_name.
+    sin_aislamiento = models.Manager()  # noqa: DJ012
+
+    class Meta:
+        abstract = True
+        default_manager_name = "objects"
+
+    def save(self, *args, **kwargs):
+        actual = requerir_colegio_actual()
+        if self.colegio_id is None:
+            self.colegio = actual
+        elif self.colegio_id != actual.pk:
+            raise AccesoEntreColegios("El objeto pertenece a otro colegio.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.colegio_id != requerir_colegio_actual().pk:
+            raise AccesoEntreColegios("El objeto pertenece a otro colegio.")
+        return super().delete(*args, **kwargs)

@@ -1,0 +1,72 @@
+# Guía de desarrollo — v2 (Django)
+
+## Levantar
+
+```bash
+cp .env.example .env              # completar los valores aleatorios (ver comentarios del archivo)
+docker compose up -d db           # Postgres 17 en 127.0.0.1:5433
+uv sync                           # usa el Python 3.13 gestionado por uv (.python-version)
+uv run python manage.py migrate
+uv run python manage.py datos_demo
+uv run python manage.py runserver
+```
+
+**Usuarios de demo** (todos con `DEMO_PASSWORD`):
+
+| Correo | Rol |
+|---|---|
+| `admin.aromos@ejemplo.cl` | Admin del Colegio Los Aromos |
+| `docente.aromos@ejemplo.cl` | Docente del Colegio Los Aromos |
+| `admin.altamira@ejemplo.cl` | Admin del Colegio Altamira |
+| `docente.altamira@ejemplo.cl` | Docente del Colegio Altamira |
+| `monitor@ejemplo.cl` | Docente en ambos colegios |
+
+**Operador de plataforma:** se crea a mano con
+`uv run python manage.py createsuperuser`. Entra en `http://127.0.0.1:8000/<ADMIN_URL>/`.
+
+- Si Docker Desktop no está corriendo:
+  `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"` y esperar a que `docker info` responda.
+- **Probar las páginas de error reales** (con DEBUG, Django muestra su página técnica, que además lista
+  `ADMIN_URL`): `DJANGO_DEBUG=0 uv run python manage.py runserver --insecure`.
+
+## Verificar (lo mismo que CI)
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
+uv run python manage.py makemigrations --check --dry-run
+uv run bandit -q -r talent config -c pyproject.toml
+uv export --no-dev --no-hashes --format requirements-txt > req.txt && uv run pip-audit -r req.txt --strict
+git ls-files | grep -v -E '^(uv\.lock|static/vendor/)' | xargs uv run detect-secrets-hook --baseline .secrets.baseline
+```
+
+Para `check --deploy`: `DJANGO_SETTINGS_MODULE=config.settings.prod ALLOWED_HOSTS=x.ejemplo.cl uv run python manage.py check --deploy --fail-level WARNING`.
+
+## Reglas al agregar código
+
+- **Modelo con datos de un colegio:**
+  - hereda `ColegioModel` (`talent/colegios/models.py`);
+  - su app va en `APPS_DE_COLEGIO` (`tests/rutas_con_id.py`);
+  - se obtiene con `obtener_del_colegio_o_404()`.
+- **Ruta con `<uuid:pk>`:** se agrega a `RUTAS_CON_ID`. Si no, `test_toda_ruta_con_uuid_esta_en_la_matriz` falla.
+- **Vistas de colegio:** se protegen con `@requiere_rol(...)`. La lógica va en `services.py`.
+- **Auditoría:** las acciones sensibles llaman a `registrar_evento()` (sin datos personales en `detalle`).
+- **Pruebas:** el cliente `ClienteSeguro` (`tests/conftest.py`) valida CSRF. Para los POST se usa
+  `cliente.enviar(url, datos)`.
+- **Nada de estilos ni scripts en línea en las plantillas** (CSP). El JS va en `static/js/app.js`.
+- **La tabla de auditoría no acepta `TRUNCATE`.** No usar `TransactionTestCase` ni
+  `@pytest.mark.django_db(transaction=True)`, porque su limpieza hace `TRUNCATE`. Las pruebas normales hacen
+  rollback y no tienen problema.
+- **Frontend vendorizado:** se actualiza según `static/vendor/VERSIONS.md`. `.gitattributes` evita que git cambie
+  sus bytes (y sus hashes).
+
+## Capturas y verificación en navegador
+
+Playwright con el Edge instalado, sin agregarlo al proyecto:
+
+```bash
+uv run --with playwright python <script>.py build/capturas
+```
+
+Se usa `p.chromium.launch(channel="msedge")`. En los selectores, acotar a `main form button[type=submit]`: el
+botón "Salir" de la barra también es un `submit`.

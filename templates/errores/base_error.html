@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} · Talent Journey</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <main class="container py-5 pagina-error">
+    <h1 class="h3 mb-3">{% block encabezado %}{% endblock %}</h1>
+    <p class="lead">{% block mensaje %}{% endblock %}</p>
+    <a class="btn btn-primary" href="/">Volver al inicio</a>
+  </main>
+</body>
+</html>

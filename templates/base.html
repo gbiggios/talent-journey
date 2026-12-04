@@ -1,0 +1,50 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Talent Journey{% endblock %} · Talent Journey</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {# htmx sin eval ni estilos en línea, compatible con la CSP estricta (plan §6) #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <nav class="navbar navbar-expand bg-body-tertiary border-bottom mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="{% url 'colegios:panel' %}">Talent Journey</a>
+      {% if user.is_authenticated %}
+        <div class="navbar-nav me-auto">
+          {% if colegio_activo %}
+            <span class="navbar-text me-3" data-prueba="colegio-activo">{{ colegio_activo.nombre }}</span>
+            {% if membresia_activa.rol == "admin_colegio" %}
+              <a class="nav-link" href="{% url 'salas:lista' %}">Salas</a>
+            {% endif %}
+          {% endif %}
+          <a class="nav-link" href="{% url 'colegios:elegir' %}">Cambiar colegio</a>
+        </div>
+        <span class="navbar-text me-3 d-none d-md-inline">{{ user.nombre }}</span>
+        <form method="post" action="{% url 'cuentas:salir' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+        </form>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    {% if messages %}
+      <div class="mensajes">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <script src="{% static 'vendor/bootstrap-5.3.9.bundle.min.js' %}" nonce="{{ csp_nonce }}"></script>
+  <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" nonce="{{ csp_nonce }}"></script>
+  <script src="{% static 'js/app.js' %}" nonce="{{ csp_nonce }}"></script>
+</body>
+</html>
