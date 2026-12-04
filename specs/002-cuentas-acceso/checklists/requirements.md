@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Iteración 1: sin nombres de librerías ni tecnologías (aparecen en research/plan). Los plazos (72 h, 1 h, 30 min,
-  8 h, 5 intentos, 15 min) vienen del plan de seguridad §5 y quedan como suposiciones configurables.
-- Sin marcadores de clarificación: el alcance de §5 ya estaba decidido; WebAuthn y cambio de rol quedan fuera de
-  alcance explícito.
+- IteraciÃ³n 1: sin nombres de librerÃ­as ni tecnologÃ­as (aparecen en research/plan). Los plazos (72 h, 1 h, 30 min,
+  8 h, 5 intentos, 15 min) vienen del plan de seguridad Â§5 y quedan como suposiciones configurables.
+- Sin marcadores de clarificaciÃ³n: el alcance de Â§5 ya estaba decidido; WebAuthn y cambio de rol quedan fuera de
+  alcance explÃ­cito.
