@@ -1,5 +1,8 @@
 # Guía de desarrollo
 
+> Esta guía es de la **v1 Flask** (tag `v1-flask`). La guía de la v2 (Django + Docker Compose) se escribe en la
+> spec 001. Para levantar la v1: `git checkout v1-flask` (o un `git worktree` aparte).
+
 ## Levantar la app
 
 ```bash

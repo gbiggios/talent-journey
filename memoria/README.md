@@ -6,24 +6,27 @@ tema: si hay que actualizar algo, se edita el que corresponde en vez de crear un
 ## Empieza aquí
 
 - [**Estado actual**](estado-actual.md): dónde vamos, qué sigue y qué falla. **Léelo primero.**
-- [Roadmap](roadmap.md): las specs planificadas, en orden, con los hallazgos de la auditoría que cubre cada una.
+- [Roadmap](roadmap.md): specs de la v2 (SaaS en Django), en orden.
+- [**Plan de seguridad**](plan-seguridad.md): protección de datos de menores, aislamiento entre colegios, Ley 21.719.
+  Toda spec lo respeta.
 
 ## El proyecto
 
-- [Definición](definicion-proyecto.md): qué es, para quién, objetivos, alcance y no-objetivos.
-- [Stack tecnológico](stack-tecnologico.md): Flask 3 + SQLAlchemy + Jinja/Bootstrap 4, SQLite local.
-- [Glosario](glosario.md): términos del dominio (ACLE, taller, clase, bitácora, planificación…).
+- [Definición](definicion-proyecto.md): SaaS multi-colegio; usuarios, objetivos, alcance del piloto y no-objetivos.
+- [Stack tecnológico](stack-tecnologico.md): v2 Django + PostgreSQL + htmx; v1 Flask congelada en `v1-flask`.
+- [Glosario](glosario.md): términos del dominio y del SaaS (colegio, aislamiento, responsable/encargado…).
 
 ## Registros
 
 - [Decisiones](decisiones.md): registro `Dnn` con fecha y motivo.
 - [Historial](historial.md): qué se hizo en cada spec o sesión y cómo se verificó.
-- [Auditoría 2026-12](auditoria-2026-12.md): hallazgos `A-xx` (bugs, integridad, seguridad, funcionalidades
-  faltantes) que alimentan el roadmap. Cada spec indica qué `A-xx` cierra.
+- [Auditoría 2026-12](auditoria-2026-12.md): hallazgos `A-xx`/`F-xx` de la v1; el roadmap v2 indica dónde se
+  resuelve cada uno.
 
 ## Guías
 
-- [Desarrollo](guias/desarrollo.md): levantar la app, datos de demo, pruebas, capturas, variables de entorno.
+- [Desarrollo](guias/desarrollo.md): v1 Flask (levantar, datos de demo, pruebas con CSRF, capturas). La guía de la
+  v2 se escribe en la spec 001.
 
 ## Specs
 
@@ -32,7 +35,7 @@ Cada una vive en [`specs/NNN-nombre/`](../specs/) (spec, plan, tasks, checklists
 
 ## Metodología
 
-- Constitución: [`.specify/memory/constitution.md`](../.specify/memory/constitution.md) (v1.0.0).
+- Constitución: [`.specify/memory/constitution.md`](../.specify/memory/constitution.md) (v2.0.0).
 - Flujo Spec Kit: `/speckit-constitution` → `/speckit-specify` → `/speckit-clarify` (opcional) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
 - Spec Kit 1.2.4.dev0 instalado con `specify init --here --integration claude --script ps`

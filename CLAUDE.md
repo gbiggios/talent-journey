@@ -14,12 +14,20 @@
 - `memoria/` es el resumen de alto nivel: cuando se defina algo importante en la constitución o en una spec, se registra también en `memoria/` con un enlace al archivo de Spec Kit.
 - El orden y el alcance de las specs está en `memoria/roadmap.md`. No se salta a una spec posterior sin cerrar (o diferir explícitamente) la anterior.
 
-## Reglas técnicas que no se discuten en cada spec
-- **Nada de secretos en el repo**, ni de ejemplo: claves, URLs con `usuario:clave`, tokens. Todo va en `.env` (no versionado) y se documenta en `.env.example` sin valores. Tampoco RUTs ni datos reales de personas.
-- Todo `/admin` queda protegido por el `before_request` de `admin_bp`; toda vista del docente que reciba un ID de taller, clase o planificación valida la propiedad con `taller_del_docente_or_403` (`app/routes/user/permisos.py`).
-- Todo formulario POST lleva `csrf_token`; el AJAX ya envía `X-CSRFToken` desde los layouts. jQuery y Bootstrap se cargan en el `<head>` de los layouts: las vistas no vuelven a incluirlos.
-- Un flujo no está terminado si solo se probó con datos de `seed.py`: hay que crear desde la UI (POST real con CSRF) y tener una prueba en `tests/`.
-- Desde la Spec 002, todo cambio de esquema va con su migración (Flask-Migrate). Nunca `db.create_all()` sobre una BD con datos.
+## Versiones
+- **v2 (activa): SaaS multi-colegio en Django**, rama `v2-django`. Todo trabajo nuevo va aquí.
+- **v1 (congelada): Flask**, tag `v1-flask` (y `main` hasta que la v2 la reemplace). No se le agregan funciones.
+
+## Reglas técnicas que no se discuten en cada spec (v2)
+- **Seguridad primero:** se tratan datos de menores de edad de varios colegios. `memoria/plan-seguridad.md` manda; ante la duda, la opción más restrictiva. Toda spec que toque datos personales o permisos incluye un STRIDE breve en su `plan.md`.
+- **Aislamiento entre colegios:** todo modelo con datos de un colegio hereda de `ColegioModel` y se consulta con su manager (que falla sin colegio en contexto). Nunca se filtra "a mano" por colegio en una vista, ni se usa el manager sin aislamiento fuera de tareas de plataforma auditadas. El colegio activo sale de la membresía del usuario, jamás de un parámetro del cliente. Recurso ajeno → 404.
+- Toda URL nueva con identificador agrega sus casos a la **matriz de aislamiento** y de permisos en `tests/`.
+- IDs en URLs: UUID. Datos identificadores y de contacto (RUT, correo, teléfono, notas de inasistencia): **cifrado de campo**. Nada de datos personales en logs.
+- **Nada de secretos en el repo**, ni de ejemplo (ni URLs con `usuario:clave`). Todo va en variables de entorno y se documenta en `.env.example` sin valores. **Nunca datos reales de personas** en el repo, en seeds, en pruebas ni en capturas: solo datos sintéticos.
+- La lógica de negocio va en servicios (`services.py` de cada app), no en las vistas.
+- Plantillas de Django + htmx + Bootstrap 5 servidos desde el propio dominio (sin CDN, CSP sin `unsafe-inline`). Sin SPA ni frontend separado.
+- Todo cambio de modelo va con su migración. Nunca borrar la BD para actualizar.
+- Un flujo no está terminado si solo se probó con datos de seed: hay que ejercitarlo como usuario (sesión y CSRF reales) y tener su prueba.
 - Interfaz y mensajes en español; toda acción muestra un mensaje visible de éxito o de error (nunca un 500 ni un fallo silencioso).
 - Builds, capturas y artefactos van en el proyecto (`docs/capturas/` para el README, `build/` para lo demás), nunca en el escritorio.
-- Commits sin línea `Co-Authored-By` de IA (repo académico). Se trabaja en `main` y se sube a `origin` (`talent-journey`); nunca se suben las ramas `legado-*` ni `respaldo-*`.
+- Commits sin línea `Co-Authored-By` de IA (repo académico). Nunca se suben las ramas `legado-*` ni `respaldo-*`.

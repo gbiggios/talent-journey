@@ -28,3 +28,28 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   de MySQL; el año estaba fijo en 2024 y los meses en inglés.
 - **D11 — Metodología: `memoria/` + Spec Kit 1.2.4.dev0 (scripts PowerShell).** *Motivo:* mismo flujo que los demás
   proyectos personales; la auditoría define el roadmap de specs.
+
+## v2: SaaS multi-colegio (2026-12-04)
+
+- **D12 — El producto pasa a ser un SaaS multi-colegio y se reescribe en Django.** La v1 Flask queda congelada en el
+  tag `v1-flask`; la v2 se construye en la rama `v2-django` del mismo repo y reemplaza a `main` al igualar funciones.
+  *Motivo:* un SaaS necesita migraciones, autenticación completa (invitaciones, recuperación, MFA), panel de
+  plataforma y formularios con validación; Django los trae y el desarrollador ya lo maneja (KRHO). La auditoría de la
+  v1 mostró que reparar Flask era casi reescribirlo. Mismo repo para que el portafolio cuente la evolución completa.
+- **D13 — Aislamiento: una BD compartida con `colegio` en cada tabla**, `ColegioManager` que falla sin contexto, y
+  Row-Level Security de PostgreSQL como segunda capa en producción. *Motivo:* es el modelo más simple que se puede
+  probar exhaustivamente; un esquema por colegio (`django-tenants`) agrega complejidad operativa que hoy no se
+  justifica. Se reevalúa si hay muchos colegios o un requisito contractual.
+- **D14 — PostgreSQL desde el inicio**, con Docker Compose en desarrollo y producción. *Motivo:* desarrollo igual a
+  producción, RLS disponible y concurrencia real.
+- **D15 — Piloto gratuito, sin integración de pagos.** `Colegio` tiene desde el inicio `plan`, límites y estado
+  (activo/suspendido). *Motivo:* validar con colegios reales antes de invertir en cobro, boletas y contratos
+  comerciales; el modelo queda listo para cuando llegue.
+- **D16 — Sin frontend separado:** plantillas de Django + htmx + Bootstrap 5 servidos desde el propio dominio, con la
+  lógica en una capa de servicios. *Motivo:* menos superficie de ataque (cookie `HttpOnly` + CSRF nativo, sin tokens
+  en el navegador ni CORS), un solo despliegue, y la app es de formularios y tablas. Si se necesita una app móvil
+  para el docente, se agrega una API con DRF sobre los mismos servicios.
+- **D17 — Plan de seguridad y protección de datos obligatorio** ([plan-seguridad.md](plan-seguridad.md)): el piloto
+  cumple la Ley 21.719 desde el primer día aunque entre en vigencia el **15-10-2027** (postergada por la Ley 21.855,
+  publicada el 23-11-2026). Talent Journey actúa como encargado y cada colegio como responsable. *Motivo:* se tratan
+  datos de menores de edad de varios colegios.

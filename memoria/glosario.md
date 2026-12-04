@@ -17,3 +17,15 @@
 - **Informe general**: % de asistencia por taller y mes del año escolar.
 - **Historial de asistencia**: grilla estudiantes × clases de un taller, editable por el admin.
 - **RUT**: identificador nacional chileno (`12345678-9`); el dígito verificador puede ser `K`.
+
+## v2 (SaaS)
+
+- **Colegio** (`Colegio`): cliente de la plataforma; dueño de todos sus datos. Tiene plan, límites y estado.
+- **Aislamiento**: garantía de que un colegio no ve ni modifica datos de otro (`ColegioModel`, `ColegioManager`, RLS).
+- **Membresía**: relación usuario–colegio con un rol (administrador de colegio o docente).
+- **Superadmin**: operador de la plataforma; no ve datos de colegios salvo en *modo soporte* temporal y auditado.
+- **Año escolar** (`AnioEscolar`): periodo marzo–diciembre al que pertenecen inscripciones, clases y planificaciones.
+- **Responsable / encargado** (Ley 21.719): el colegio decide sobre los datos (responsable); Talent Journey los trata
+  por su cuenta (encargado).
+- **NNA**: niños, niñas y adolescentes; sus datos tienen régimen especial (art. 16 quáter).
+- **Índice ciego**: HMAC de un dato cifrado (p. ej. RUT) que permite buscarlo y exigir unicidad sin descifrarlo.

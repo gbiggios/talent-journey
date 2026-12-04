@@ -4,25 +4,23 @@
 
 ## Dónde estamos
 
-- El proyecto de título (INACAP 2024) se retomó el 2026-12-04: corre en local con SQLite, sin credenciales en el
-  código, con código muerto eliminado y control de acceso corregido (ver [historial](historial.md)).
-- Repo público de portafolio: `github.com/gbiggios/talent-journey` (rama `main`). El repo original
-  `Proyecto_de_titulo_5.1` quedó **privado** como remoto `legado` (su historial tiene credenciales viejas).
-- Se hizo una [auditoría completa](auditoria-2026-12.md): **varios flujos centrales no se pueden completar desde la
-  interfaz** (crear clases, crear talleres, editar planificaciones, pasar lista en clases nuevas). Los datos de demo
-  ocultaban esto porque `seed.py` escribe directo en la BD.
-- Memoria + Spec Kit instalados. Aún no hay specs creadas.
+- **v1 (Flask)** rescatada, auditada y congelada en el tag `v1-flask` (rama `main` del repo
+  `github.com/gbiggios/talent-journey`). Funciona en local, pero varios flujos centrales están rotos
+  ([auditoría](auditoria-2026-12.md)).
+- **Decisión (D12–D17):** el producto pasa a ser un **SaaS multi-colegio en Django**. Se trabaja en la rama
+  `v2-django`.
+- Listos: constitución **v2.0.0**, [plan de seguridad](plan-seguridad.md) y [roadmap v2](roadmap.md). Aún no hay
+  código Django ni specs creadas.
+- Ley 21.719: entra en vigencia el **15-10-2027** (Ley 21.855). La meta es que el piloto ya la cumpla.
 
 ## Qué sigue
 
-1. Spec **001 — Reparar flujos rotos** (ver [roadmap](roadmap.md)): que todo lo que la UI ofrece funcione de punta a
-   punta, con pruebas automatizadas.
-2. Spec 002 — Base de datos sólida (migraciones antes de tocar el esquema).
+1. Spec **001 — Base Django y aislamiento**: proyecto, Docker Compose con Postgres, `Colegio` + `ColegioModel` +
+   middleware, matriz de aislamiento, auditoría, cabeceras/CSP y CI de seguridad.
+2. Spec 002 — Cuentas y acceso.
 
-## Qué está roto (resumen; detalle en la auditoría)
+## Pendientes fuera del código
 
-- Crear clase (A-01), crear taller (A-02), pasar lista del docente en clase nueva (A-03), editar planificación
-  docente y admin (A-04, A-05), estados "Planificada"/"Planificado" (A-06), guardar Historial borra
-  justificaciones (A-07), eliminar docente da 500 (A-08).
-- Borrar entidades con dependientes da 500 (A-10). Docente "inactivo" sigue entrando (A-21).
-- Planificaciones sin año: inutilizables el segundo año (A-30).
+- Contactar al colegio original (o a otro) como candidato a piloto.
+- Revisión legal del contrato de encargo y la política de privacidad antes del piloto (plan §9).
+- En GitGuardian, marcar como falso positivo el incidente de las claves de demo.

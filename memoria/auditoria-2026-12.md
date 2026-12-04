@@ -6,6 +6,10 @@ hallazgo se **reprodujo** con `app.test_client()` y CSRF real contra una BD dese
 
 Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerrar uno, marcarlo con ✅ y la spec.
 
+> **Desde D12 (reescritura en Django) esta auditoría es de la v1 congelada.** Ya no se corrige la v1: cada hallazgo
+> se usa como **requisito de diseño** de la v2 (el roadmap v2 indica en qué spec se resuelve). Lo marcado aquí con ✅
+> significa "resuelto en la v2 y cubierto por una prueba".
+
 ## Rotos: flujos que no se pueden completar desde la UI
 
 - **A-01 · Crear clases es imposible.** Los botones de `admin/clases.html:11-12` abren `#crearClaseModal` y
