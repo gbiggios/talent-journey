@@ -35,6 +35,7 @@ Spec: [`specs/001-base-aislamiento/`](../specs/001-base-aislamiento/spec.md).
 - **Prueba de mutación:** al quitar el filtro de colegio, la matriz falla en las 4 rutas.
 - `ruff`, `bandit`, `pip-audit` (sin vulnerabilidades), `detect-secrets`, `makemigrations --check` y
   `check --deploy` en verde.
+- **CI de GitHub Actions:** el primer run (Postgres 17 efímero, claves aleatorias) pasó todos los pasos.
 - **Navegador real** (Edge + Playwright, `DEBUG=0`): 14/14 checks del guion del quickstart, 0 violaciones de CSP,
   y panel de plataforma con la auditoría poblada. Capturas en `build/capturas/` (local).
 - **Bugs atrapados por las pruebas y corregidos:**
@@ -44,7 +45,6 @@ Spec: [`specs/001-base-aislamiento/`](../specs/001-base-aislamiento/spec.md).
 
 **Pendiente**
 - MFA, bloqueo por intentos, invitaciones y recuperación de clave (spec 002).
-- Verificar el primer run de CI en GitHub.
 - Activar *Push protection* en el repo.
 
 ## 2026-12-04 — Rescate y publicación (antes de Spec Kit)

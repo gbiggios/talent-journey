@@ -11,7 +11,7 @@
   - CSP estricta y páginas de error en español;
   - CI de seguridad.
 
-  Verificación: 55 pruebas en verde, guion de navegador (14/14) y CI local completo. Detalle en el
+  Verificación: 55 pruebas en verde, guion de navegador (14/14) y **CI de GitHub en verde**. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask` (y en `main` hasta la fusión).
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
@@ -28,7 +28,6 @@
 ## Pendientes y riesgos conocidos
 
 - **Riesgo aceptado hasta la spec 002:** sin bloqueo por intentos ni MFA (solo hay entorno local).
-- **CI:** está escrito pero aún no corre en GitHub hasta hacer push de la rama. Revisar el primer run.
 - **GitHub, a mano:** activar *Secret scanning* y *Push protection* (quickstart de la spec 001).
 - **Django:** subir a 6.2 LTS cuando salga (abril 2027), antes del piloto (D18).
 - **Fuera del código:**
