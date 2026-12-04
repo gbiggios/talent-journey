@@ -53,6 +53,14 @@ uv export --no-dev --no-hashes --format requirements-txt > req.txt && uv run pip
 git ls-files | grep -v -E '^(uv\.lock|static/vendor/)' | xargs uv run detect-secrets-hook --baseline .secrets.baseline
 ```
 
+**Revisar el CI de GitHub por el commit exacto**, no "el último run": justo después del push GitHub todavía no
+registra el run nuevo y `gh run list --limit 1` devuelve el anterior (así se reportó en verde un run que había
+fallado). Usar `gh run list --commit <sha>`.
+
+**Archivos de texto siempre en UTF-8.** En Windows, redirigir la salida de `python` a un archivo lo escribe en
+cp1252. Usar `Path.write_text(..., encoding="utf-8")`; `ruff format --check` en CI falla con
+"stream did not contain valid UTF-8".
+
 Para `check --deploy`: `DJANGO_SETTINGS_MODULE=config.settings.prod ALLOWED_HOSTS=x.ejemplo.cl uv run python manage.py check --deploy --fail-level WARNING`.
 
 ## Reglas al agregar código

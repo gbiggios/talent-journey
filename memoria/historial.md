@@ -48,6 +48,10 @@ Spec: [`specs/002-cuentas-acceso/`](../specs/002-cuentas-acceso/spec.md). Cierra
     la contraseña (ahora `/cuenta/seguridad/…` exige el segundo paso, con prueba);
   - un bucle: el operador sin colegio no podía llegar a configurar su MFA.
 
+- **CI:** el primer push de la spec falló en `ruff format --check` porque la checklist quedó en cp1252. Se reportó en
+  verde por error: se había revisado el run anterior. Se corrigió (commit `eb8eaec5`, CI en verde verificado por
+  SHA) y quedó la regla en la guía.
+
 **Pendiente**
 - WebAuthn (llaves físicas) queda para después del piloto.
 - Proveedor SMTP real en la spec 010.
