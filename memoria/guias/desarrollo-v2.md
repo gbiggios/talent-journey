@@ -24,7 +24,8 @@ uv run python manage.py runserver
 
 `datos_demo` también crea, en cada colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (sin
 RUT ni correo, D30), sus feriados y vacaciones, todas las clases del año y la asistencia de las clases pasadas
-(la última semana queda pendiente, para probar "Pasar lista"). Es idempotente: si el colegio ya tiene años no toca
+(la última semana queda pendiente, para probar "Pasar lista"), planificaciones de marzo a diciembre en todos
+los estados y bitácoras en una de cada tres clases con asistencia. Es idempotente: si el colegio ya tiene años no toca
 sus catálogos, y si ya tiene clases no toca su calendario.
 
 **Operador de plataforma:** se crea a mano con

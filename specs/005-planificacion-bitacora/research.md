@@ -42,9 +42,10 @@
 
 ## R6. Control de nombres y RUT en los textos
 
-- **Decision:** `revisar_texto(taller, *textos)` rechaza si algún texto, normalizado (sin tildes, minúsculas,
+- **Decision:** `textos.revisar(taller, **{campo: texto})` rechaza si algún texto, normalizado (sin tildes, minúsculas,
   espacios simples), contiene como palabras completas "<primer nombre> <primer apellido>" de un estudiante con
-  inscripción activa en el taller, o calza con un RUT (`\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]`). El mensaje nombra la
+  inscripción activa en el taller, o calza con un RUT con guion (`\d{1,2}\.?\d{3}\.?\d{3} ?- ?[\dkK]`; el
+  guion es obligatorio para no rechazar teléfonos u otros números de 9 dígitos). El mensaje nombra la
   coincidencia y sugiere iniciales.
 - **Rationale:** convierte el aviso del plan §3 en un control verificable, sin falsos positivos frecuentes (un
   nombre suelto como "Rosa" o "Luz" no se rechaza).

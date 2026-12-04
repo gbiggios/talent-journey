@@ -1,26 +1,23 @@
-"""Clases de un taller, asistencia y resumen (spec 004, US2, US3 y US4)."""
+"""Clases de un taller, asistencia, bitácora y resumen (spec 004 y spec 005 US3)."""
 
 from django import forms
 from django.contrib import messages
-from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.views.decorators.http import require_http_methods, require_POST
 
-from talent.auditoria.models import Evento
-from talent.auditoria.services import registrar_evento
 from talent.catalogos.models import Taller
 from talent.catalogos.services.anios import AnioCerrado
 from talent.catalogos.services.talleres import Rechazo
-from talent.colegios.models import Membresia
 from talent.colegios.permisos import obtener_del_colegio_o_404, requiere_rol
 
+from .acceso import ADMIN, admin_o_responsable, es_admin
 from .calendario import FECHA, RangoForm, resumen_generacion
-from .models import Asistencia, Clase
+from .models import LARGO_TEXTO, Asistencia, Bitacora, Clase
 from .services import asistencia as servicio_asistencia
+from .services import bitacora as servicio_bitacora
 from .services import clases as servicio
 
-ADMIN = Membresia.Rol.ADMIN_COLEGIO
 HORA = forms.TimeInput(attrs={"type": "time"}, format="%H:%M")
 
 
@@ -34,19 +31,6 @@ class ClaseForm(forms.Form):
 
 class SuspenderForm(forms.Form):
     motivo = forms.ChoiceField(choices=Clase.Motivo.choices)
-
-
-def _admin_o_responsable(request, taller):
-    """La administradora o el docente responsable del taller; cualquier otra persona, 404 auditado (R8)."""
-    if request.membresia.rol == ADMIN or taller.docente_id == request.membresia.pk:
-        return
-    registrar_evento(
-        Evento.Accion.ACCESO_ROL_DENEGADO,
-        request=request,
-        recurso=taller,
-        resultado=Evento.Resultado.DENEGADO,
-    )
-    raise Http404
 
 
 # --- Clases de un taller ----------------------------------------------------------------------------------
@@ -103,13 +87,13 @@ def nueva(request, pk):
 @requiere_rol()
 def resumen(request, pk):
     taller_ = obtener_del_colegio_o_404(request, Taller, pk)
-    _admin_o_responsable(request, taller_)
+    admin_o_responsable(request, taller_)
     return render(
         request,
         "clases/clases/resumen.html",
         {
             "taller": taller_,
-            "es_admin": request.membresia.rol == ADMIN,
+            "es_admin": es_admin(request),
             **servicio_asistencia.resumen_taller(taller_),
         },
     )
@@ -210,7 +194,7 @@ def eliminar(request, pk):
 @require_http_methods(["GET", "POST"])
 def asistencia(request, pk):
     clase = obtener_del_colegio_o_404(request, Clase, pk)
-    _admin_o_responsable(request, clase.taller)
+    admin_o_responsable(request, clase.taller)
     estudiantes = list(servicio_asistencia.nomina(clase))
     if request.method == "POST":
         marcas = {}
@@ -235,6 +219,12 @@ def asistencia(request, pk):
             else:
                 messages.info(request, "No había cambios que guardar.")
             return redirect("clases:asistencia", pk=clase.pk)
+    return _pantalla_clase(request, clase, estudiantes)
+
+
+def _pantalla_clase(request, clase, estudiantes=None, texto_bitacora=None):
+    """Asistencia y bitácora de la clase en una sola pantalla."""
+    estudiantes = list(servicio_asistencia.nomina(clase)) if estudiantes is None else estudiantes
     registros = {a.estudiante_id: a for a in clase.asistencias.all()}
     filas = [(e, registros.get(e.pk)) for e in estudiantes]
     try:
@@ -242,6 +232,9 @@ def asistencia(request, pk):
         bloqueo = ""
     except (Rechazo, AnioCerrado) as error:
         bloqueo = str(error)
+    if texto_bitacora is None:
+        bitacora = Bitacora.objects.filter(clase=clase).first()
+        texto_bitacora = bitacora.texto if bitacora else ""
     return render(
         request,
         "clases/clases/asistencia.html",
@@ -251,9 +244,31 @@ def asistencia(request, pk):
             "bloqueo": bloqueo,
             "motivos": Asistencia.Motivo.choices,
             "largo_nota": servicio_asistencia.LARGO_NOTA,
-            "es_admin": request.membresia.rol == ADMIN,
+            "largo_bitacora": LARGO_TEXTO,
+            "texto_bitacora": texto_bitacora,
+            "es_admin": es_admin(request),
         },
     )
+
+
+@requiere_rol()
+@require_POST
+def bitacora(request, pk):
+    clase = obtener_del_colegio_o_404(request, Clase, pk)
+    admin_o_responsable(request, clase.taller)
+    texto = request.POST.get("texto", "")
+    try:
+        resultado = servicio_bitacora.guardar(request, clase, texto)
+    except (Rechazo, AnioCerrado) as error:
+        messages.error(request, str(error))
+        return _pantalla_clase(request, clase, texto_bitacora=texto)  # no se pierde lo escrito
+    if resultado == "guardada":
+        messages.success(request, "Bitácora guardada.")
+    elif resultado == "borrada":
+        messages.success(request, "Bitácora borrada.")
+    else:
+        messages.info(request, "La bitácora no tenía cambios.")
+    return redirect("clases:asistencia", pk=clase.pk)
 
 
 app_name = "clases"
@@ -267,4 +282,5 @@ urlpatterns = [
     path("<uuid:pk>/reactivar/", reactivar, name="reactivar"),
     path("<uuid:pk>/eliminar/", eliminar, name="eliminar"),
     path("<uuid:pk>/asistencia/", asistencia, name="asistencia"),
+    path("<uuid:pk>/bitacora/", bitacora, name="bitacora"),
 ]

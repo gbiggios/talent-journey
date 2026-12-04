@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}{{ plan }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ plan.taller.nombre }}: {{ plan.get_mes_display|lower }} {{ plan.taller.anio }}</h1>
+    <p class="mb-0">{% with p=plan %}{% include "clases/planificaciones/_estado.html" %}{% endwith %}{% if plan.revisada_en %} <span class="small text-body-secondary">· revisada el {{ plan.revisada_en|date:"d-m-Y" }}</span>{% endif %}</p>
+  </div>
+  {% if not cerrado %}
+  <div class="d-flex gap-2">
+    {% if plan.editable %}
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'planificaciones:editar' plan.pk %}">Editar</a>
+      <form method="post" action="{% url 'planificaciones:enviar' plan.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-primary">Enviar a revisión</button></form>
+    {% endif %}
+    {% if plan.estado == "borrador" %}<form method="post" action="{% url 'planificaciones:eliminar' plan.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Eliminar borrador</button></form>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if cerrado %}<div class="alert alert-secondary">El año {{ plan.taller.anio }} está cerrado: solo consulta.</div>{% endif %}
+{% if plan.observacion and plan.estado == "observada" %}<div class="alert alert-danger" role="note"><strong>Observación de la administración:</strong> {{ plan.observacion|linebreaksbr }}</div>{% endif %}
+<dl>
+  <dt>Habilidades</dt><dd>{{ plan.habilidades|linebreaksbr|default:"—" }}</dd>
+  <dt>Recursos</dt><dd>{{ plan.recursos|linebreaksbr|default:"—" }}</dd>
+  <dt>Actividades</dt><dd>{{ plan.actividades|linebreaksbr|default:"—" }}</dd>
+</dl>
+
+{% if es_admin and not cerrado and plan.estado == "enviada" or es_admin and not cerrado and plan.estado == "aprobada" %}
+<div class="border rounded p-3 mt-4 col-lg-8">
+  <h2 class="h5">Revisión</h2>
+  {% if plan.estado == "enviada" %}<p><form method="post" action="{% url 'planificaciones:aprobar' plan.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-success">Aprobar</button></form></p>{% endif %}
+  <form method="post" action="{% url 'planificaciones:devolver' plan.pk %}" novalidate>
+    {% csrf_token %}
+    {% if devolver_form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in devolver_form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+    {% include "_campo.html" with campo=devolver_form.observacion tipo="textarea" %}
+    <button type="submit" class="btn btn-outline-danger">Devolver con observaciones</button>
+  </form>
+</div>
+{% endif %}
+<a class="btn btn-link px-0 mt-3" href="{% url 'planificaciones:taller' plan.taller_id %}">← Volver a la planificación del taller</a>
+{% endblock %}

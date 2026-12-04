@@ -21,11 +21,11 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   filas `AsistenciaEstudiante` existentes; una clase creada por el admin no tiene ninguna (0 casillas). Un alumno
   inscrito después tampoco aparece en clases ya creadas. Fix: armar la lista desde `EstudianteTaller` y hacer upsert
   por (clase, estudiante), como `take_attendance` del admin.
-- **A-04 · El docente no puede editar planificaciones.** `user/gestionar_planificaciones_docente.html:36` usa
+- ✅ *(v2, spec 005)* **A-04 · El docente no puede editar planificaciones.** `user/gestionar_planificaciones_docente.html:36` usa
   `planificacion.id` (no existe; es `id_planificacion`) → `data-id=""` → 404.
-- **A-05 · El admin no puede editar planificaciones.** `gestionar_planificaciones.py:118` lee `taller_id` y `mes`
+- ✅ *(v2, spec 005)* **A-05 · El admin no puede editar planificaciones.** `gestionar_planificaciones.py:118` lee `taller_id` y `mes`
   del form, pero el modal no los envía → 400.
-- **A-06 · Dos vocabularios de estado.** Plantillas: "Planificada"; `PlanificacionForm` y BD: "Planificado". Al editar,
+- ✅ *(v2, spec 005)* **A-06 · Dos vocabularios de estado.** Plantillas: "Planificada"; `PlanificacionForm` y BD: "Planificado". Al editar,
   el select queda sin opción, `estado` llega vacío → IntegrityError → 500. Crear guarda "Planificada".
 - ✅ *(v2, spec 004)* **A-07 · Guardar el Historial de Asistencia borra todas las justificaciones** (la plantilla no tiene esos campos)
   y crea registros "ausente" en clases futuras y suspendidas (`historial_asistencia.py:43,51`).
@@ -82,7 +82,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   asistencia/bitácora.
 - ✅ *(v2, spec 004)* **A-45 · Historial**: columnas sin ordenar y en ISO; desasignar a un alumno lo saca del historial pero sigue
   contando en el informe general.
-- **A-46 · Planificaciones admin**: con los 10 meses creados muestra "Crear Planificación para None"; `puede_crear`
+- ✅ *(v2, spec 005)* **A-46 · Planificaciones admin**: con los 10 meses creados muestra "Crear Planificación para None"; `puede_crear`
   es código muerto; el form se mete en la URL de redirección.
 - **A-47 · Exportes Excel**: nombre de taller con `:` o `/` → 500 (nombre de hoja inválido); hojas de más de 31
   caracteres; `Content-Disposition` sin codificar.
@@ -124,5 +124,5 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - **F-07 · Panel docente**: clase de hoy y próximas, alumnos del taller con curso y contacto, "todos presentes",
   exportar su asistencia/bitácora, ver su perfil.
 - **F-08 · Cuentas**: recuperar clave por correo, admin resetea la clave de un docente.
-- **F-09 · Planificación**: elegir el mes (no "el siguiente" forzado), borrar, comentario/aprobación del admin.
+- ✅ *(v2, spec 005)* **F-09 · Planificación**: elegir el mes (no "el siguiente" forzado), borrar, comentario/aprobación del admin.
 - ✅ *(v2, spec 004)* **F-10 · Generar clases según el horario del taller** y considerar feriados.

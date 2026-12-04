@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -96,3 +97,76 @@ class Asistencia(ColegioModel):
 
     def __str__(self):
         return f"Asistencia {self.pk}"
+
+
+MESES = [
+    (1, "Enero"),
+    (2, "Febrero"),
+    (3, "Marzo"),
+    (4, "Abril"),
+    (5, "Mayo"),
+    (6, "Junio"),
+    (7, "Julio"),
+    (8, "Agosto"),
+    (9, "Septiembre"),
+    (10, "Octubre"),
+    (11, "Noviembre"),
+    (12, "Diciembre"),
+]
+LARGO_TEXTO = 2000
+LARGO_OBSERVACION = 1000
+
+
+class Planificacion(ColegioModel):
+    """Plan mensual de un taller. Un solo catálogo de estados: el de la revisión (spec 005, research R2)."""
+
+    class Estado(models.TextChoices):
+        BORRADOR = "borrador", "Borrador"
+        ENVIADA = "enviada", "Enviada a revisión"
+        OBSERVADA = "observada", "Con observaciones"
+        APROBADA = "aprobada", "Aprobada"
+
+    taller = models.ForeignKey(Taller, on_delete=models.PROTECT, related_name="planificaciones")
+    mes = models.PositiveSmallIntegerField(
+        choices=MESES, validators=[MinValueValidator(1), MaxValueValidator(12)]
+    )
+    habilidades = models.TextField(max_length=LARGO_TEXTO, blank=True)
+    recursos = models.TextField(max_length=LARGO_TEXTO, blank=True)
+    actividades = models.TextField(max_length=LARGO_TEXTO, blank=True)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.BORRADOR)
+    observacion = models.TextField("observación", max_length=LARGO_OBSERVACION, blank=True)
+    revisada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    revisada_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta(ColegioModel.Meta):
+        verbose_name = "planificación"
+        verbose_name_plural = "planificaciones"
+        ordering = ["mes"]
+        constraints = [
+            models.UniqueConstraint(fields=["taller", "mes"], name="planificacion_unica_por_taller_mes"),
+            models.CheckConstraint(condition=Q(mes__gte=1, mes__lte=12), name="planificacion_mes_valido"),
+        ]
+
+    def __str__(self):
+        return f"{self.taller} · {self.get_mes_display()}"
+
+    @property
+    def editable(self):
+        return self.estado in (self.Estado.BORRADOR, self.Estado.OBSERVADA)
+
+
+class Bitacora(ColegioModel):
+    """Lo que pasó en una clase. Texto libre sobre una clase con niños: va cifrado (research R5)."""
+
+    clase = models.OneToOneField(Clase, on_delete=models.PROTECT, related_name="bitacora")
+    texto = CampoCifrado()
+    escrita_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta(ColegioModel.Meta):
+        verbose_name = "bitácora"
+        verbose_name_plural = "bitácoras"
+
+    def __str__(self):
+        return f"Bitácora {self.pk}"

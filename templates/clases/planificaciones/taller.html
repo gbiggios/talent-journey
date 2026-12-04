@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Planificación de {{ taller }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Planificación de {{ taller.nombre }} <small class="text-body-secondary">{{ taller.anio }}</small></h1>
+<p class="text-body-secondary">Una planificación por mes. Se envía a revisión cuando está completa.</p>
+{% if taller.anio.cerrado %}<div class="alert alert-secondary">El año {{ taller.anio }} está cerrado: solo consulta.</div>{% endif %}
+<table class="table align-middle">
+  <thead><tr><th>Mes</th><th>Estado</th><th class="text-end"></th></tr></thead>
+  <tbody>
+  {% for m, nombre, p in meses %}
+    <tr>
+      <td>{{ nombre }}</td>
+      <td>{% if p %}{% include "clases/planificaciones/_estado.html" %}{% else %}<span class="text-body-secondary">Sin planificación</span>{% endif %}</td>
+      <td class="text-end">{% if p %}<a class="btn btn-sm btn-outline-primary" href="{% url 'planificaciones:detalle' p.pk %}">Ver</a>{% elif editable %}<a class="btn btn-sm btn-primary" href="{% url 'planificaciones:nueva' taller.pk %}?mes={{ m }}">Planificar</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-link px-0" href="{% if es_admin %}{% url 'planificaciones:grilla' %}{% else %}{% url 'mis_talleres:detalle' taller.pk %}{% endif %}">← Volver</a>
+{% endblock %}

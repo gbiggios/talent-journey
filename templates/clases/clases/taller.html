@@ -42,7 +42,7 @@
     <tr>
       <td><span class="text-capitalize">{{ c.fecha|date:"l" }}</span> {{ c.fecha|date:"d-m-Y" }}</td>
       <td>{{ c.inicio|time:"H:i" }}–{{ c.fin|time:"H:i" }}</td>
-      <td><span class="badge {{ c.estado_css }}">{{ c.estado }}{% if c.suspendida %}: {{ c.get_motivo_suspension_display|lower }}{% endif %}</span></td>
+      <td><span class="badge {{ c.estado_css }}">{{ c.estado }}{% if c.suspendida %}: {{ c.get_motivo_suspension_display|lower }}{% endif %}</span>{% if c.con_bitacora %} <span class="badge text-bg-info">Bitácora</span>{% endif %}</td>
       <td class="text-end">
         {% if c.estado_clave == "registrada" or c.estado_clave == "pendiente" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'clases:asistencia' c.pk %}">{% if c.estado_clave == "registrada" %}Ver asistencia{% else %}Pasar lista{% endif %}</a>{% endif %}
         <a class="btn btn-sm btn-outline-secondary" href="{% url 'clases:editar' c.pk %}">Gestionar</a>

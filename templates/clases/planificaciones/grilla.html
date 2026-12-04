@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Planificaciones{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Planificaciones {% if anio %}{{ anio }}{% endif %}</h1>
+  {% if anios %}
+  <form method="get" class="d-flex gap-2">
+    <select name="anio" class="form-select form-select-sm" aria-label="Año">{% for a in anios %}<option value="{{ a.pk }}"{% if a.pk == anio.pk %} selected{% endif %}>{{ a }} ({{ a.get_estado_display|lower }})</option>{% endfor %}</select>
+    <button type="submit" class="btn btn-sm btn-outline-secondary">Ver</button>
+  </form>
+  {% endif %}
+</div>
+{% if not anio %}
+  <div class="alert alert-info">Primero <a href="{% url 'anios:lista' %}">crea el año escolar</a>.</div>
+{% else %}
+  <h2 class="h5">Por revisar ({{ por_revisar|length }})</h2>
+  {% if por_revisar %}
+  <ul class="list-group col-lg-8 mb-4">
+    {% for p in por_revisar %}<li class="list-group-item d-flex justify-content-between align-items-center">{{ p.taller.nombre }} · {{ p.get_mes_display }}<a class="btn btn-sm btn-primary" href="{% url 'planificaciones:detalle' p.pk %}">Revisar</a></li>{% endfor %}
+  </ul>
+  {% else %}<p class="text-body-secondary">No hay planificaciones esperando revisión.</p>{% endif %}
+
+  <h2 class="h5 mt-4">Talleres por mes</h2>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Taller</th>{% for m, nombre in meses %}<th class="text-center">{{ nombre|slice:":3" }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for taller, celdas in filas %}
+      <tr>
+        <td><a href="{% url 'planificaciones:taller' taller.pk %}">{{ taller.nombre }}</a><div class="small text-body-secondary">{{ taller.docente.usuario.nombre }}</div></td>
+        {% for p in celdas %}<td class="text-center">{% if p %}<a href="{% url 'planificaciones:detalle' p.pk %}" class="text-decoration-none">{% include "clases/planificaciones/_estado.html" %}</a>{% else %}<span class="text-body-secondary">—</span>{% endif %}</td>{% endfor %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="13" class="text-body-secondary">No hay talleres activos en {{ anio }}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}

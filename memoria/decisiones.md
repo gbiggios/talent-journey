@@ -120,3 +120,19 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
 - **D36 — Motivo de inasistencia por categoría** (sin informar, salud, familiar, otro) y nota opcional de hasta
   200 caracteres, **cifrada**, con aviso de no registrar diagnósticos. *Motivo:* plan §3; el motivo puede rozar
   datos de salud.
+
+## Spec 005 (2026-12-04)
+
+- **D37 — El estado de la planificación es el de su revisión** (borrador, enviada, con observaciones, aprobada), un
+  solo catálogo. Se descarta el estado de ejecución de la v1. *Motivo:* A-06 venía de dos vocabularios para una idea
+  ambigua; lo que ocurrió en cada clase queda en la bitácora.
+- **D38 — Control de nombres y RUT en los textos libres** (planificación y bitácora): se rechaza el nombre y primer
+  apellido de un inscrito activo del taller, sin tildes ni mayúsculas, o un RUT con guion, con la sugerencia de usar
+  iniciales. Un nombre suelto no se rechaza. *Motivo:* el plan §3 solo pedía un aviso; así queda un control que se
+  puede probar, sin falsos positivos frecuentes ni enviar textos a un tercero.
+- **D39 — La bitácora va en su propia tabla y cifrada.** *Motivo:* es texto libre sobre una clase con niños; el
+  aviso no basta y cifrar cuesta poco.
+- **D40 — El menú principal se colapsa bajo 1.200 px** (`navbar-expand-xl` con el colapso de Bootstrap, sin JS en
+  línea) y el nombre del colegio va bajo la marca. *Motivo:* con "Planificaciones" el menú de la administradora ya
+  no cabía en una línea y en el celular no había menú usable.
+

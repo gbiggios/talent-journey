@@ -5,14 +5,15 @@
 <p class="text-body-secondary">{{ taller.sala }} · {% for b in taller.bloques.all %}{{ b }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 <div class="d-flex justify-content-between align-items-center mt-4">
   <h2 class="h5 mb-0">Clases</h2>
-  <a class="btn btn-sm btn-outline-primary" href="{% url 'clases:resumen' taller.pk %}">Resumen de asistencia</a>
+  <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'planificaciones:taller' taller.pk %}">Planificación mensual</a>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'clases:resumen' taller.pk %}">Resumen de asistencia</a></div>
 </div>
 <table class="table align-middle mt-2">
   <thead><tr><th>Fecha</th><th>Horario</th><th>Estado</th><th></th></tr></thead>
   <tbody>
   {% for c in clases %}
     <tr><td><span class="text-capitalize">{{ c.fecha|date:"l" }}</span> {{ c.fecha|date:"d-m-Y" }}</td><td>{{ c.inicio|time:"H:i" }}–{{ c.fin|time:"H:i" }}</td>
-      <td><span class="badge {{ c.estado_css }}">{{ c.estado }}{% if c.suspendida %}: {{ c.get_motivo_suspension_display|lower }}{% endif %}</span></td>
+      <td><span class="badge {{ c.estado_css }}">{{ c.estado }}{% if c.suspendida %}: {{ c.get_motivo_suspension_display|lower }}{% endif %}</span>{% if c.con_bitacora %} <span class="badge text-bg-info">Bitácora</span>{% endif %}</td>
       <td class="text-end">{% if c.estado_clave == "pendiente" %}<a class="btn btn-sm btn-primary" href="{% url 'clases:asistencia' c.pk %}">Pasar lista</a>{% elif c.estado_clave == "registrada" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'clases:asistencia' c.pk %}">Ver o corregir</a>{% endif %}</td></tr>
   {% empty %}
     <tr><td colspan="4" class="text-body-secondary">Aún no hay clases.</td></tr>

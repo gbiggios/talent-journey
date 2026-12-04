@@ -13,7 +13,15 @@ from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Invitacion, Membresia
 
 from .conftest import crear_sala, crear_usuario
-from .fabricas import clase_completa, crear_anio, crear_estudiante, crear_periodo, inscribir, taller_completo
+from .fabricas import (
+    clase_completa,
+    crear_anio,
+    crear_estudiante,
+    crear_periodo,
+    inscribir,
+    planificacion_completa,
+    taller_completo,
+)
 
 
 def _invitacion(colegio):
@@ -78,6 +86,16 @@ RUTAS_CON_ID = {
     "clases:reactivar": (clase_completa, ["POST"]),
     "clases:eliminar": (clase_completa, ["POST"]),
     "clases:asistencia": (clase_completa, ["GET", "POST"]),
+    # Spec 005
+    "clases:bitacora": (clase_completa, ["POST"]),
+    "planificaciones:taller": (taller_completo, ["GET"]),
+    "planificaciones:nueva": (taller_completo, ["GET", "POST"]),
+    "planificaciones:detalle": (planificacion_completa, ["GET"]),
+    "planificaciones:editar": (planificacion_completa, ["GET", "POST"]),
+    "planificaciones:enviar": (planificacion_completa, ["POST"]),
+    "planificaciones:eliminar": (planificacion_completa, ["POST"]),
+    "planificaciones:aprobar": (planificacion_completa, ["POST"]),
+    "planificaciones:devolver": (planificacion_completa, ["POST"]),
 }
 
 # Apps cuyos modelos son datos de un colegio: todos deben heredar ColegioModel.

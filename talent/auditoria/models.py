@@ -82,6 +82,14 @@ class Evento(models.Model):
         CLASE_ELIMINADA = "clase_eliminada", "Clase eliminada"
         ASISTENCIA_REGISTRADA = "asistencia_registrada", "Asistencia registrada"
         ASISTENCIA_MODIFICADA = "asistencia_modificada", "Asistencia modificada"
+        PLANIFICACION_CREADA = "planificacion_creada", "Planificación creada"
+        PLANIFICACION_EDITADA = "planificacion_editada", "Planificación editada"
+        PLANIFICACION_ENVIADA = "planificacion_enviada", "Planificación enviada a revisión"
+        PLANIFICACION_APROBADA = "planificacion_aprobada", "Planificación aprobada"
+        PLANIFICACION_DEVUELTA = "planificacion_devuelta", "Planificación devuelta con observaciones"
+        PLANIFICACION_ELIMINADA = "planificacion_eliminada", "Planificación eliminada"
+        BITACORA_GUARDADA = "bitacora_guardada", "Bitácora guardada"
+        BITACORA_BORRADA = "bitacora_borrada", "Bitácora borrada"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"

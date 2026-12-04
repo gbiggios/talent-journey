@@ -2,6 +2,50 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-04 — Spec 005 (v2): Planificación y bitácora ✅
+
+Spec: [`specs/005-planificacion-bitacora/`](../specs/005-planificacion-bitacora/spec.md). Aplica el §3 del plan de
+seguridad a los textos libres.
+
+**Hecho**
+- **Planificación mensual** (D37):
+  - una por taller y mes del año escolar; el mes se elige entre los libres;
+  - un solo catálogo de estados: borrador → enviada → aprobada, o devuelta "con observaciones" y reenviada;
+  - editar solo en borrador o con observaciones; eliminar solo el borrador; enviar exige los tres campos;
+  - la escriben el docente responsable o la administradora; solo la administradora aprueba y devuelve, con
+    observación obligatoria.
+- **Grilla de la administradora:** talleres × meses del año con el estado de cada planificación y la lista "Por
+  revisar".
+- **Bitácora** (D39): una por clase, cifrada, en la misma pantalla de la asistencia; vaciarla la borra; las listas
+  de clases la marcan.
+- **Control de nombres y RUT** (D38) en planificaciones y bitácoras, además del aviso. Si se rechaza, no se pierde
+  lo escrito.
+- **Menú colapsable** bajo 1.200 px y nombre del colegio bajo la marca (D40).
+- Auditoría de todo con mes, campos o UUID, sin el contenido de los textos; `datos_demo` con planificaciones en
+  todos los estados y bitácoras.
+
+**Verificado**
+- **292 pruebas** pytest. La matriz de aislamiento suma 9 rutas nuevas. Se comprueba en la tabla que la bitácora no
+  queda en claro.
+- **Mutación:**
+  - sin el control de nombres fallan 6 pruebas;
+  - sin exigir la observación en el servicio, la primera vez no falló ninguna (el formulario ya la exigía). Se agregó
+    una prueba directa al servicio y ahora falla 1.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright), en dos corridas: 17 checks en verde y 0 violaciones de CSP. Cubre:
+  - grilla y "Por revisar";
+  - control de nombres en la planificación y luego con iniciales;
+  - enviar, devolver sin y con observación, corregir, reenviar y aprobar;
+  - RUT en la bitácora rechazado sin perder lo escrito; bitácora guardada y marcada en la lista;
+  - 403 en la grilla y 404 en un taller ajeno para el docente.
+
+  Aparte, el menú a 1.280 px (una línea) y a 390 px (colapsado, sin scroll horizontal, se abre con el botón).
+  Capturas `28`–`33` en `build/capturas/`.
+
+**Pendiente**
+- El control de nombres no detecta apodos, iniciales ni nombres sueltos (aceptado; el aviso sigue).
+- Reportes y exportes (spec 006).
+
 ## 2026-12-04 — Spec 004 (v2): Clases y asistencia ✅
 
 Spec: [`specs/004-clases-asistencia/`](../specs/004-clases-asistencia/spec.md). Aplica el §3 del plan de

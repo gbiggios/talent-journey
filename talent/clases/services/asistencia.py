@@ -32,9 +32,9 @@ def nomina(clase):
 def validar_registrable(clase):
     exigir_editable(clase.taller.anio)
     if clase.suspendida:
-        raise Rechazo("La clase está suspendida: no se puede pasar lista.")
+        raise Rechazo("La clase está suspendida: no se registra asistencia ni bitácora.")
     if clase.fecha > timezone.localdate():
-        raise Rechazo(f"La clase es del {clase.fecha:%d-%m-%Y}: se podrá pasar lista desde ese día.")
+        raise Rechazo(f"La clase es del {clase.fecha:%d-%m-%Y}: se podrá registrar desde ese día.")
 
 
 def _normalizar(estudiante, marca):

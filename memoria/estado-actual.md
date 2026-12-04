@@ -12,18 +12,21 @@
     talleres con horario y detección de choques, inscripciones con cupo y "Mis talleres" del docente;
   - **004**: clases y asistencia. Feriados y vacaciones por colegio, clases generadas desde el horario,
     suspender/reactivar/editar/eliminar, pasar lista (docente y admin) sobre la nómina vigente, motivo por categoría
-    con nota cifrada y porcentaje solo sobre clases registradas.
+    con nota cifrada y porcentaje solo sobre clases registradas;
+  - **005**: planificación mensual con revisión de la administradora (aprobar o devolver con observaciones),
+    bitácora cifrada de cada clase y control que rechaza nombres de inscritos y RUT en los textos libres.
 
-  Verificación: **246 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
+  Verificación: **292 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask`.
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **005 — Planificación y bitácora**:
-   - planificación por año y mes elegible, con estados de catálogo y revisión de la administradora;
-   - bitácora de cada clase, con avisos de no identificar alumnos ni registrar datos de salud.
+1. Spec **006 — Reportes y exportes**:
+   - informe por taller, mes y período; asistencia de cada estudiante en todos sus talleres;
+   - alertas de baja asistencia;
+   - exportes seguros (sin inyección de fórmulas) y auditados.
 
 ## Pendientes y riesgos conocidos
 

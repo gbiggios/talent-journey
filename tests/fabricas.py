@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from django.utils import timezone
 
 from talent.catalogos.models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller
-from talent.clases.models import Asistencia, Clase, PeriodoSinClases
+from talent.clases.models import Asistencia, Bitacora, Clase, PeriodoSinClases, Planificacion
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Membresia
 
@@ -131,3 +131,26 @@ def clase_completa(colegio):
     """Taller con horario y una clase en una fecha pasada del año (para la matriz)."""
     taller = taller_completo(colegio)
     return crear_clase(taller, fecha=taller.anio.inicio + timedelta(days=1))
+
+
+# --- Spec 005 ---------------------------------------------------------------------------------------------
+
+TEXTOS = {
+    "habilidades": "Ritmo y lectura",
+    "recursos": "Instrumentos de la sala",
+    "actividades": "Ensayos semanales",
+}
+
+
+def crear_planificacion(taller, mes=4, estado=Planificacion.Estado.BORRADOR, **campos):
+    with en_colegio(taller.colegio):
+        return Planificacion.objects.create(taller=taller, mes=mes, estado=estado, **{**TEXTOS, **campos})
+
+
+def planificacion_completa(colegio):
+    return crear_planificacion(taller_completo(colegio))
+
+
+def crear_bitacora(clase, texto="Ensayo de la primera parte"):
+    with en_colegio(clase.colegio):
+        return Bitacora.objects.create(clase=clase, texto=texto, escrita_por=clase.taller.docente.usuario)

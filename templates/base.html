@@ -10,30 +10,38 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <nav class="navbar navbar-expand bg-body-tertiary border-bottom mb-4">
+  <nav class="navbar navbar-expand-xl bg-body-tertiary border-bottom mb-4">
     <div class="container">
-      <a class="navbar-brand fw-semibold" href="{% url 'colegios:panel' %}">Talent Journey</a>
+      <a class="navbar-brand fw-semibold lh-sm" href="{% url 'colegios:panel' %}">Talent Journey{% if colegio_activo and user.is_authenticated and not segundo_paso_pendiente %}<small class="d-block fw-normal text-body-secondary" data-prueba="colegio-activo">{{ colegio_activo.nombre }}</small>{% endif %}</a>
       {% if user.is_authenticated and not segundo_paso_pendiente %}
-        <div class="navbar-nav me-auto">
-          {% if colegio_activo %}
-            <span class="navbar-text me-3" data-prueba="colegio-activo">{{ colegio_activo.nombre }}</span>
-            {% if membresia_activa.rol == "admin_colegio" %}
-              <a class="nav-link" href="{% url 'talleres:lista' %}">Talleres</a>
-              <a class="nav-link" href="{% url 'estudiantes:lista' %}">Estudiantes</a>
-              <a class="nav-link" href="{% url 'salas:lista' %}">Salas</a>
-              <a class="nav-link" href="{% url 'anios:lista' %}">Año escolar</a>
-              <a class="nav-link" href="{% url 'personas:lista' %}">Personas</a>
-            {% else %}
-              <a class="nav-link" href="{% url 'mis_talleres:lista' %}">Mis talleres</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+                aria-controls="menu-principal" aria-expanded="false" aria-label="Mostrar el menú">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu-principal">
+          <div class="navbar-nav me-auto text-nowrap">
+            {% if colegio_activo %}
+              {% if membresia_activa.rol == "admin_colegio" %}
+                <a class="nav-link" href="{% url 'talleres:lista' %}">Talleres</a>
+                <a class="nav-link" href="{% url 'planificaciones:grilla' %}">Planificaciones</a>
+                <a class="nav-link" href="{% url 'estudiantes:lista' %}">Estudiantes</a>
+                <a class="nav-link" href="{% url 'salas:lista' %}">Salas</a>
+                <a class="nav-link" href="{% url 'anios:lista' %}">Año escolar</a>
+                <a class="nav-link" href="{% url 'personas:lista' %}">Personas</a>
+              {% else %}
+                <a class="nav-link" href="{% url 'mis_talleres:lista' %}">Mis talleres</a>
+              {% endif %}
             {% endif %}
-          {% endif %}
-          <a class="nav-link" href="{% url 'colegios:elegir' %}">Cambiar colegio</a>
+            <a class="nav-link" href="{% url 'colegios:elegir' %}">Cambiar colegio</a>
+          </div>
+          <div class="d-flex align-items-center gap-3 text-nowrap">
+            <a class="nav-link" href="{% url 'cuentas:cuenta' %}">{{ user.nombre }}</a>
+            <form method="post" action="{% url 'cuentas:salir' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+            </form>
+          </div>
         </div>
-        <a class="nav-link me-3 d-none d-md-inline" href="{% url 'cuentas:cuenta' %}">{{ user.nombre }}</a>
-        <form method="post" action="{% url 'cuentas:salir' %}" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
-        </form>
       {% endif %}
     </div>
   </nav>

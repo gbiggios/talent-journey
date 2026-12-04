@@ -159,7 +159,7 @@ def test_clase_futura_suspendida_o_de_anio_cerrado(cliente, admin_a, colegio_a):
     inscribir(taller_cerrado, estudiante)
     vieja = crear_clase(taller_cerrado, fecha=cerrado.inicio + timedelta(days=3))
     entrar(cliente, admin_a)
-    assert "se podrá pasar lista desde ese día" in _lista(cliente, futura, {estudiante: "presente"})
+    assert "se podrá registrar desde ese día" in _lista(cliente, futura, {estudiante: "presente"})
     assert "está suspendida" in _lista(cliente, suspendida, {estudiante: "presente"})
     assert "está cerrado" in _lista(cliente, vieja, {estudiante: "presente"})
     with en_colegio(colegio_a):

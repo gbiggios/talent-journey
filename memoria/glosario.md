@@ -10,10 +10,14 @@
 - **Clase** (`Clase`): una sesión concreta de un taller en una fecha. Puede estar **suspendida**.
 - **Asistencia** (`AsistenciaEstudiante`): presente/ausente de un estudiante en una clase, con **justificación**
   opcional cuando falta.
-- **Bitácora**: comentario del docente sobre lo que pasó en una clase (`Clase.comentario_bitacora`).
-- **Planificación** (`Planificacion`): plan mensual de un taller (habilidades, recursos, actividades, estado).
-  Los meses del año escolar van de marzo a diciembre.
-- **Estado de planificación**: hoy `No realizado`, `En desarrollo`, `Planificado` (ver A-06: hay inconsistencia).
+- **Bitácora**: registro del docente sobre lo que pasó en una clase. En la v2 es `Bitacora` (una por clase, texto
+  cifrado, spec 005); en la v1 era `Clase.comentario_bitacora`.
+- **Planificación** (`Planificacion`): plan mensual de un taller (habilidades, recursos, actividades), una por
+  taller y mes del año escolar.
+- **Estado de planificación** (v2): el de su revisión: borrador, enviada, con observaciones o aprobada (D37). La v1
+  usaba `No realizado`, `En desarrollo` y `Planificado`, con dos vocabularios distintos (A-06).
+- **Control de nombres**: rechazo de un texto libre que contiene el nombre y primer apellido de un inscrito del
+  taller, o un RUT (D38).
 - **Informe general**: % de asistencia por taller y mes del año escolar.
 - **Historial de asistencia**: grilla estudiantes × clases de un taller, editable por el admin.
 - **RUT**: identificador nacional chileno (`12345678-9`); el dígito verificador puede ser `K`.

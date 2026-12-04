@@ -38,5 +38,15 @@
   {% if filas %}<button type="submit" class="btn btn-primary">Guardar asistencia</button>{% endif %}
   </fieldset>
 </form>
+<h2 class="h5 mt-5" id="bitacora">Bitácora de la clase</h2>
+<div class="alert alert-warning small" role="note">Qué se hizo en la clase. No identifiques a estudiantes por su nombre ni registres información de salud.</div>
+<form method="post" action="{% url 'clases:bitacora' clase.pk %}" class="col-lg-8" novalidate>
+  {% csrf_token %}
+  <fieldset{% if bloqueo %} disabled{% endif %}>
+  <label class="form-label visually-hidden" for="texto-bitacora">Bitácora</label>
+  <textarea name="texto" id="texto-bitacora" rows="4" maxlength="{{ largo_bitacora }}" class="form-control mb-2">{{ texto_bitacora }}</textarea>
+  <button type="submit" class="btn btn-outline-primary">Guardar bitácora</button>
+  </fieldset>
+</form>
 <a class="btn btn-link px-0 mt-3" href="{% if es_admin %}{% url 'clases:taller' clase.taller_id %}{% else %}{% url 'mis_talleres:detalle' clase.taller_id %}{% endif %}">← Volver</a>
 {% endblock %}

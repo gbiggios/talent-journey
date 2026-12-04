@@ -6,7 +6,7 @@ Una clase con asistencia ya ocurrió: no se suspende, no se mueve y no se elimin
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Exists, OuterRef
 from django.utils import timezone
 
 from talent.auditoria.models import Evento
@@ -16,7 +16,7 @@ from talent.catalogos.services.anios import exigir_editable
 from talent.catalogos.services.talleres import Rechazo
 from talent.colegios.contexto import requerir_colegio_actual
 
-from ..models import Clase, PeriodoSinClases
+from ..models import Bitacora, Clase, PeriodoSinClases
 
 ESTADOS = {
     "suspendida": ("Suspendida", "text-bg-secondary"),
@@ -31,7 +31,12 @@ def con_estado(clases):
     hoy = timezone.localdate()
     if not clases.query.order_by:  # Meta.ordering no se aplica a consultas con GROUP BY
         clases = clases.order_by("fecha", "inicio")
-    clases = list(clases.annotate(n_asistencias=Count("asistencias")))
+    clases = list(
+        clases.annotate(
+            n_asistencias=Count("asistencias"),
+            con_bitacora=Exists(Bitacora.objects.filter(clase=OuterRef("pk"))),
+        )
+    )
     for clase in clases:
         if clase.suspendida:
             clave = "suspendida"

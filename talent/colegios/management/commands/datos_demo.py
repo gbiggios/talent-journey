@@ -2,7 +2,8 @@
 
 Crea dos colegios ficticios, un administrador y un docente en cada uno, un monitor con membresía en ambos,
 algunas salas y, por colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (spec 003),
-sus feriados y vacaciones, las clases del año y la asistencia de las clases pasadas (spec 004).
+sus feriados y vacaciones, las clases del año y la asistencia de las clases pasadas (spec 004), y
+planificaciones en distintos estados y bitácoras de ejemplo (spec 005).
 Los correos usan el dominio reservado ejemplo.cl. Los estudiantes no llevan RUT ni correo: un RUT
 "inventado" podría ser el de una persona real.
 """
@@ -17,7 +18,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from talent.catalogos.models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller
-from talent.clases.models import Asistencia, Clase, PeriodoSinClases
+from talent.clases.models import Asistencia, Bitacora, Clase, PeriodoSinClases, Planificacion
 from talent.clases.services.asistencia import nomina
 from talent.clases.services.clases import dias_sin_clases, generar_en_rango
 from talent.colegios.contexto import en_colegio
@@ -114,6 +115,13 @@ MOTIVOS = [
     Asistencia.Motivo.SIN_INFORMAR,
     Asistencia.Motivo.OTRO,
 ]
+BITACORAS = [
+    "Calentamiento y repaso de lo trabajado la semana anterior.",
+    "Trabajo en grupos pequeños; el grupo avanzó bien en la parte central.",
+    "Práctica guiada y cierre con una muestra breve entre compañeros.",
+    "Se repasaron las reglas de seguridad del espacio antes de empezar.",
+]
+ACTIVIDADES = "Semana 1: repaso. Semanas 2 y 3: práctica guiada. Semana 4: muestra."
 DIAS_SIN_REGISTRAR = 7  # la última semana queda pendiente, para que el docente demo tenga dónde pasar lista
 
 
@@ -127,6 +135,7 @@ class Command(BaseCommand):
             self.stdout.write("Los usuarios de demostración ya existen.")
             self._catalogos()
             self._clases()
+            self._planificaciones()
             return
 
         clave = os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
@@ -145,6 +154,7 @@ class Command(BaseCommand):
 
         self._catalogos()
         self._clases()
+        self._planificaciones()
         self.stdout.write(self.style.SUCCESS("Datos de demostración creados."))
         for email, _, _ in USUARIOS:
             self.stdout.write(f"  {email}")
@@ -239,4 +249,61 @@ class Command(BaseCommand):
                 total = Clase.objects.count()
             self.stdout.write(
                 f"  {nombre}: {total} clases y {len(filas)} registros de asistencia de ejemplo."
+            )
+
+    def _planificaciones(self):
+        """Planificaciones en todos los estados y bitácoras, solo en colegios demo que aún no tienen."""
+        Estado = Planificacion.Estado
+        for nombre in TALLERES:
+            colegio = Colegio.objects.filter(nombre=nombre).first()
+            if colegio is None:
+                continue
+            with en_colegio(colegio):
+                anio = AnioEscolar.objects.filter(anio=2026).first()
+                if anio is None or Planificacion.objects.exists():
+                    continue
+                revisora = Membresia.objects.filter(colegio=colegio, rol=ADMIN).first().usuario
+                planes = []
+                for i, taller in enumerate(anio.talleres.filter(activo=True).order_by("nombre")):
+                    for mes in range(anio.inicio.month, anio.termino.month + 1):
+                        if mes <= 10:
+                            estado = Estado.APROBADA
+                        elif mes == 11:
+                            estado = Estado.OBSERVADA if i == 0 else Estado.ENVIADA
+                        else:
+                            estado = Estado.BORRADOR
+                        revisada = estado in (Estado.APROBADA, Estado.OBSERVADA)
+                        planes.append(
+                            Planificacion(
+                                colegio=colegio,
+                                taller=taller,
+                                mes=mes,
+                                habilidades=f"Técnica básica y trabajo en equipo en {taller.nombre.lower()}.",
+                                recursos="Materiales de la sala y guía del docente.",
+                                actividades=ACTIVIDADES,
+                                estado=estado,
+                                observacion="Detallar los recursos de la muestra de fin de año."
+                                if i == 0 and mes == 11
+                                else "",
+                                revisada_por=revisora if revisada else None,
+                                revisada_en=timezone.now() if revisada else None,
+                            )
+                        )
+                Planificacion.objects.bulk_create(planes)
+                con_asistencia = (
+                    Clase.objects.filter(asistencias__isnull=False).distinct().select_related("taller")
+                )
+                bitacoras = [
+                    Bitacora(
+                        colegio=colegio,
+                        clase=clase,
+                        texto=BITACORAS[i % len(BITACORAS)],
+                        escrita_por=clase.taller.docente.usuario,
+                    )
+                    for i, clase in enumerate(con_asistencia.select_related("taller__docente__usuario"))
+                    if i % 3 == 0
+                ]
+                Bitacora.objects.bulk_create(bitacoras)
+            self.stdout.write(
+                f"  {nombre}: {len(planes)} planificaciones y {len(bitacoras)} bitácoras de ejemplo."
             )
