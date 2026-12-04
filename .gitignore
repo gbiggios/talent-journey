@@ -1,0 +1,19 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Secretos
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Base de datos local
+instance/
+*.db
+
+# Editor / SO
+.vscode/
+.idea/
+Thumbs.db
