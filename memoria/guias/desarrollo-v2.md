@@ -22,6 +22,9 @@ uv run python manage.py runserver
 | `docente.altamira@ejemplo.cl` | Docente del Colegio Altamira |
 | `monitor@ejemplo.cl` | Docente en ambos colegios |
 
+`datos_demo` también crea, en cada colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (sin
+RUT ni correo, D30). Es idempotente: si el colegio ya tiene años, no toca sus catálogos.
+
 **Operador de plataforma:** se crea a mano con
 `uv run python manage.py createsuperuser`. Entra en `http://127.0.0.1:8000/<ADMIN_URL>/`.
 

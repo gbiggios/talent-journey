@@ -38,7 +38,7 @@ jobs:
 
       - name: Claves aleatorias de un solo uso (nada fijo en el repo)
         run: |
-          for var in DJANGO_SECRET_KEY AUDITORIA_HMAC_KEY POSTGRES_PASSWORD; do
+          for var in DJANGO_SECRET_KEY AUDITORIA_HMAC_KEY POSTGRES_PASSWORD INDICE_CIEGO_LLAVE; do
             valor=$(python3 -c "import secrets; print(secrets.token_urlsafe(40))")
             echo "::add-mask::$valor"
             echo "$var=$valor" >> "$GITHUB_ENV"

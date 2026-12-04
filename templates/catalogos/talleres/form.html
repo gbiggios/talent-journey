@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="col-md-8 col-lg-6">
+  <h1 class="h3 mb-4">{{ titulo }}</h1>
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_campo.html" with campo=form.nombre autofocus=True %}
+    {% include "_campo.html" with campo=form.objetivo tipo="textarea" %}
+    {% include "_campo.html" with campo=form.cupo tipo="number" ayuda="Déjalo vacío si no tiene límite." %}
+    {% include "_campo.html" with campo=form.sala tipo="select" %}
+    {% include "_campo.html" with campo=form.docente tipo="select" ayuda="Personas activas de tu colegio. Invita a alguien nuevo desde Personas." %}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" href="{% if taller %}{% url 'talleres:detalle' taller.pk %}{% else %}{% url 'talleres:lista' %}{% endif %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

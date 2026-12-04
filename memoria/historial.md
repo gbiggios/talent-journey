@@ -2,6 +2,61 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-04 — Spec 003 (v2): Año escolar y catálogos ✅
+
+Spec: [`specs/003-anio-catalogos/`](../specs/003-anio-catalogos/spec.md). Primeros datos de estudiantes (NNA):
+aplica el §3 (minimización) y el §7 (cifrado de campo) del plan de seguridad.
+
+**Hecho**
+- **Año escolar** (D28):
+  - estados preparación, activo y cerrado, con un solo activo por colegio;
+  - activar cierra el anterior, y un año cerrado no se reabre ni se modifica;
+  - copiar talleres y horarios a un año en preparación, sin inscripciones, con un resumen de lo omitido;
+  - selector del año en vista en Talleres.
+- **Estudiantes:**
+  - solo nombres, apellidos, curso, RUT opcional y correo institucional opcional;
+  - RUT validado con módulo 11 y normalizado (`talent/core/rut.py`);
+  - RUT y correo **cifrados** con `CampoCifrado`;
+  - unicidad y búsqueda por RUT con **índice ciego por colegio** (D26, `INDICE_CIEGO_LLAVE`);
+  - búsqueda por palabras del nombre, filtro por curso y estado, paginación de 50;
+  - desactivar en vez de borrar. La auditoría solo guarda los nombres de los campos editados.
+- **Talleres:**
+  - objetivo obligatorio, nombre único por año, cupo opcional;
+  - sala activa y docente = membresía activa (D27);
+  - bloques de horario con detección de choques de sala, de docente y del propio taller (D29);
+  - el mensaje nombra el taller con el que choca, y los bloques que solo se tocan no chocan;
+  - cambiar la sala o el docente, o reactivar el taller, revalida su horario;
+  - el cupo no puede bajar de los inscritos activos.
+- **Inscripciones:**
+  - búsqueda de candidatos con htmx;
+  - control de cupo con bloqueo de fila, sin duplicados, choque de horario del estudiante y estudiante o taller
+    inactivo;
+  - la baja conserva la fila y reinscribir la reactiva.
+- **Mis talleres (docente):** solo sus talleres del año activo y, de sus inscritos, solo nombre y curso. Un taller
+  ajeno del mismo colegio responde 404 y queda en la auditoría.
+- Servicios en el paquete `catalogos/services/`. `datos_demo` amplía la demo con el año 2026, talleres e
+  inscripciones (D30: sin RUT ni correo).
+
+**Verificado**
+- **198 pruebas** pytest. La matriz de aislamiento cubre ahora **23 rutas** (16 nuevas); además se comprueba en las
+  tablas que el RUT, el correo y el índice no contienen el dato en claro.
+- **Mutación:**
+  - con el control de año cerrado desactivado fallan 2 pruebas;
+  - con el índice ciego sin el colegio falla 1.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 17/17 checks y 0 violaciones de CSP. Cubre:
+  - crear 2027 y copiar los talleres;
+  - el choque de docente con el nombre del taller;
+  - el taller lleno y la inscripción vía htmx;
+  - el RUT inválido, la búsqueda por RUT y el RUT formateado en el detalle;
+  - "Mis talleres" sin RUT, 403 en la gestión y 404 en un taller ajeno.
+
+  Capturas `16`–`22` en `build/capturas/`.
+
+**Pendiente**
+- Rotar `INDICE_CIEGO_LLAVE` exige recalcular los índices (comando en la spec 008).
+- Clases y asistencia (spec 004).
+
 ## 2026-12-04 — Spec 002 (v2): Cuentas y acceso ✅
 
 Spec: [`specs/002-cuentas-acceso/`](../specs/002-cuentas-acceso/spec.md). Cierra el §5 del plan de seguridad.

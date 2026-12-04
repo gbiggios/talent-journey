@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="col-md-8 col-lg-6">
+  <h1 class="h3 mb-4">{{ titulo }}</h1>
+  <p class="small text-body-secondary">Solo pedimos lo indispensable. El RUT y el correo se guardan cifrados.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_campo.html" with campo=form.nombres autofocus=True %}
+    {% include "_campo.html" with campo=form.apellidos %}
+    {% include "_campo.html" with campo=form.curso ayuda=form.curso.help_text %}
+    {% include "_campo.html" with campo=form.rut ayuda="Por ejemplo 12.345.678-5." %}
+    {% include "_campo.html" with campo=form.correo tipo="email" %}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" href="{% if estudiante %}{% url 'estudiantes:detalle' estudiante.pk %}{% else %}{% url 'estudiantes:lista' %}{% endif %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

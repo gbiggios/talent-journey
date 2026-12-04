@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
 
-from .models import Sala, normalizar_nombre
+from ..models import Sala, normalizar_nombre
 
 
 class NombreDuplicado(Exception):

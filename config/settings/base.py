@@ -34,6 +34,9 @@ ADMIN_URL = env("ADMIN_URL", obligatorio=True).strip("/")
 AUDITORIA_HMAC_KEY = env("AUDITORIA_HMAC_KEY", obligatorio=True)
 # Llaves de cifrado de campos (plan §7), separadas por coma: la primera cifra, todas descifran (rotación).
 CIFRADO_LLAVES = [k.strip() for k in env("CIFRADO_LLAVES", obligatorio=True).split(",") if k.strip()]
+# Llave del índice ciego (HMAC) para buscar y exigir unicidad del RUT sin descifrarlo (spec 003, R1).
+# Distinta de las demás; cambiarla obliga a recalcular los índices.
+INDICE_CIEGO_LLAVE = env("INDICE_CIEGO_LLAVE", obligatorio=True)
 
 INSTALLED_APPS = [
     "django.contrib.admin",

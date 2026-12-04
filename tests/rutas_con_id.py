@@ -13,6 +13,7 @@ from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Invitacion, Membresia
 
 from .conftest import crear_sala, crear_usuario
+from .fabricas import crear_anio, crear_estudiante, inscribir, taller_completo
 
 
 def _invitacion(colegio):
@@ -32,6 +33,12 @@ def _membresia(colegio):
     return Membresia.objects.create(usuario=usuario, colegio=colegio, rol=Membresia.Rol.DOCENTE)
 
 
+def _bloque(colegio):
+    taller = taller_completo(colegio)
+    with en_colegio(colegio):
+        return taller.bloques.get()
+
+
 RUTAS_CON_ID = {
     "salas:editar": (lambda c: crear_sala(c, "Gimnasio"), ["GET", "POST"]),
     "salas:desactivar": (lambda c: crear_sala(c, "Gimnasio"), ["POST"]),
@@ -40,6 +47,23 @@ RUTAS_CON_ID = {
     "personas:reenviar_invitacion": (_invitacion, ["POST"]),
     "personas:desactivar_membresia": (_membresia, ["POST"]),
     "personas:reactivar_membresia": (_membresia, ["POST"]),
+    # Spec 003
+    "anios:activar": (lambda c: crear_anio(c, 2027, "preparacion"), ["POST"]),
+    "anios:copiar": (lambda c: crear_anio(c, 2027, "preparacion"), ["POST"]),
+    "estudiantes:detalle": (crear_estudiante, ["GET"]),
+    "estudiantes:editar": (crear_estudiante, ["GET", "POST"]),
+    "estudiantes:desactivar": (crear_estudiante, ["POST"]),
+    "estudiantes:reactivar": (crear_estudiante, ["POST"]),
+    "talleres:detalle": (taller_completo, ["GET"]),
+    "talleres:editar": (taller_completo, ["GET", "POST"]),
+    "talleres:desactivar": (taller_completo, ["POST"]),
+    "talleres:reactivar": (taller_completo, ["POST"]),
+    "talleres:agregar_bloque": (taller_completo, ["POST"]),
+    "talleres:quitar_bloque": (lambda c: _bloque(c), ["POST"]),
+    "talleres:candidatos": (taller_completo, ["GET"]),
+    "talleres:inscribir": (taller_completo, ["POST"]),
+    "talleres:baja_inscripcion": (lambda c: inscribir(taller_completo(c), crear_estudiante(c)), ["POST"]),
+    "mis_talleres:detalle": (taller_completo, ["GET"]),
 }
 
 # Apps cuyos modelos son datos de un colegio: todos deben heredar ColegioModel.

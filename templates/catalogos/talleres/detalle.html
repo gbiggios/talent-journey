@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}{{ taller }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">{{ taller.nombre }} <small class="text-body-secondary">{{ taller.anio }}</small></h1>
+    <p class="text-body-secondary mb-0">{{ taller.sala }} · {{ taller.docente.usuario.nombre }} · {% if taller.cupo %}{{ inscripciones|length }} de {{ taller.cupo }} cupos{% else %}{{ inscripciones|length }} inscritos (sin límite){% endif %}{% if not taller.activo %} · <span class="badge text-bg-secondary">Inactivo</span>{% endif %}</p>
+  </div>
+  {% if editable %}
+  <div>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'talleres:editar' taller.pk %}">Editar</a>
+    {% if taller.activo %}<form method="post" action="{% url 'talleres:desactivar' taller.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">Desactivar</button></form>{% else %}<form method="post" action="{% url 'talleres:reactivar' taller.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">Reactivar</button></form>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if not editable %}<div class="alert alert-secondary">El año {{ taller.anio }} está cerrado: solo consulta.</div>{% endif %}
+<p>{{ taller.objetivo|linebreaksbr }}</p>
+
+<h2 class="h5 mt-4">Horario</h2>
+<ul class="list-group col-lg-6 mb-3">
+  {% for b in bloques %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">{{ b }}
+      {% if editable %}<form method="post" action="{% url 'talleres:quitar_bloque' b.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button></form>{% endif %}</li>
+  {% empty %}
+    <li class="list-group-item text-body-secondary">Sin horario todavía.</li>
+  {% endfor %}
+</ul>
+{% if editable %}
+<form method="post" action="{% url 'talleres:agregar_bloque' taller.pk %}" class="row g-2 align-items-start col-lg-9" novalidate>
+  {% csrf_token %}
+  {% if bloque_form.non_field_errors %}<div class="col-12"><div class="alert alert-danger" role="alert">{% for e in bloque_form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+  <div class="col-sm-3">{% include "_campo.html" with campo=bloque_form.dia tipo="select" %}</div>
+  <div class="col-sm-3">{% include "_campo.html" with campo=bloque_form.inicio tipo="time" %}</div>
+  <div class="col-sm-3">{% include "_campo.html" with campo=bloque_form.fin tipo="time" %}</div>
+  <div class="col-sm-3 pt-sm-4 mt-sm-2"><button type="submit" class="btn btn-outline-primary w-100">Agregar bloque</button></div>
+</form>
+{% endif %}
+
+<h2 class="h5 mt-4">Inscritos</h2>
+<table class="table align-middle">
+  <thead><tr><th>Estudiante</th><th>Curso</th><th class="text-end">Acciones</th></tr></thead>
+  <tbody>
+  {% for i in inscripciones %}
+    <tr><td><a href="{% url 'estudiantes:detalle' i.estudiante.pk %}">{{ i.estudiante.apellidos }}, {{ i.estudiante.nombres }}</a></td><td>{{ i.estudiante.curso }}</td>
+      <td class="text-end">{% if editable %}<form method="post" action="{% url 'talleres:baja_inscripcion' i.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Dar de baja</button></form>{% endif %}</td></tr>
+  {% empty %}
+    <tr><td colspan="3" class="text-body-secondary">Sin inscritos.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if editable and taller.activo %}
+  <label class="form-label" for="buscar-candidatos">Inscribir estudiante</label>
+  <input type="search" id="buscar-candidatos" name="q" class="form-control col-lg-6" placeholder="Escribe al menos 2 letras del nombre o el RUT completo"
+         hx-get="{% url 'talleres:candidatos' taller.pk %}" hx-trigger="input changed delay:300ms, search" hx-target="#candidatos" autocomplete="off">
+  <div id="candidatos" class="mt-2"></div>
+{% endif %}
+<a class="btn btn-link px-0 mt-3" href="{% url 'talleres:lista' %}">← Volver a talleres</a>
+{% endblock %}

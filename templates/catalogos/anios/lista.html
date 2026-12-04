@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Año escolar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">Año escolar</h1>
+<table class="table align-middle">
+  <thead><tr><th>Año</th><th>Desde</th><th>Hasta</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+  <tbody>
+  {% for a in anios %}
+    <tr>
+      <td><strong>{{ a.anio }}</strong></td><td>{{ a.inicio|date:"d-m-Y" }}</td><td>{{ a.termino|date:"d-m-Y" }}</td>
+      <td>{% if a.estado == "activo" %}<span class="badge text-bg-success">Activo</span>{% elif a.estado == "preparacion" %}<span class="badge text-bg-info">En preparación</span>{% else %}<span class="badge text-bg-secondary">Cerrado</span>{% endif %}</td>
+      <td class="text-end">
+        {% if a.estado == "preparacion" %}
+          <form method="post" action="{% url 'anios:copiar' a.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">Copiar talleres del año anterior</button></form>
+          <form method="post" action="{% url 'anios:activar' a.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-primary">Activar</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-body-secondary">Aún no hay años. Crea el primero.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small text-body-secondary">Al activar un año, el que estaba activo queda cerrado: se puede consultar, pero no modificar.</p>
+<h2 class="h5 mt-4">Nuevo año</h2>
+<form method="post" action="{% url 'anios:nuevo' %}" class="row g-2 col-lg-9" novalidate>
+  {% csrf_token %}
+  <div class="col-sm-3">{% include "_campo.html" with campo=form.anio tipo="number" %}</div>
+  <div class="col-sm-4">{% include "_campo.html" with campo=form.inicio tipo="date" %}</div>
+  <div class="col-sm-4">{% include "_campo.html" with campo=form.termino tipo="date" %}</div>
+  <div class="col-12"><button type="submit" class="btn btn-primary">Crear año</button></div>
+</form>
+{% endblock %}

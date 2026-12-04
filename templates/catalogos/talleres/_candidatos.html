@@ -1,0 +1,11 @@
+{% if candidatos %}
+<ul class="list-group">
+  {% for e in candidatos %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">{{ e.apellidos }}, {{ e.nombres }} · {{ e.curso }}
+      <form method="post" action="{% url 'talleres:inscribir' taller.pk %}" class="d-inline">{% csrf_token %}
+        <input type="hidden" name="estudiante" value="{{ e.pk }}"><button type="submit" class="btn btn-sm btn-primary">Inscribir</button></form></li>
+  {% endfor %}
+</ul>
+{% elif q|length >= 2 %}
+<p class="text-body-secondary">No hay estudiantes activos sin inscribir que coincidan.</p>
+{% endif %}

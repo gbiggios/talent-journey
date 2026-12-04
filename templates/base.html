@@ -18,8 +18,13 @@
           {% if colegio_activo %}
             <span class="navbar-text me-3" data-prueba="colegio-activo">{{ colegio_activo.nombre }}</span>
             {% if membresia_activa.rol == "admin_colegio" %}
+              <a class="nav-link" href="{% url 'talleres:lista' %}">Talleres</a>
+              <a class="nav-link" href="{% url 'estudiantes:lista' %}">Estudiantes</a>
               <a class="nav-link" href="{% url 'salas:lista' %}">Salas</a>
+              <a class="nav-link" href="{% url 'anios:lista' %}">Año escolar</a>
               <a class="nav-link" href="{% url 'personas:lista' %}">Personas</a>
+            {% else %}
+              <a class="nav-link" href="{% url 'mis_talleres:lista' %}">Mis talleres</a>
             {% endif %}
           {% endif %}
           <a class="nav-link" href="{% url 'colegios:elegir' %}">Cambiar colegio</a>

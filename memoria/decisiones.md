@@ -83,3 +83,20 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   en vez de recorrer la tabla de sesiones. *Motivo:* escala y no depende del backend de sesiones.
 - **D25 — Correo con `MAILERS` de Django 6.1** (los settings `EMAIL_*` están deprecados). Producción exige SMTP real
   (`check --deploy` falla si no). *Motivo:* invitaciones y recuperación dependen del correo.
+
+## Spec 003 (2026-12-04)
+
+- **D26 — Índice ciego del RUT por colegio:** `HMAC-SHA256(INDICE_CIEGO_LLAVE, "<colegio_id>:<rut>")`, con una
+  llave distinta de las de cifrado. *Motivo:* permite exigir unicidad y buscar por RUT sin descifrar, y el mismo
+  estudiante en dos colegios produce índices distintos, así que no se pueden cruzar entre colegios.
+- **D27 — Un docente es una membresía activa del colegio**, no una tabla aparte. *Motivo:* la v1 duplicaba
+  credenciales en `DOCENTE` (A-14); así desactivar a la persona la saca también de las opciones de talleres.
+- **D28 — Año escolar con tres estados (preparación, activo, cerrado)**, uno activo a la vez (índice único parcial).
+  Activar uno cierra el anterior; un año cerrado no se reabre y sus talleres e inscripciones son de solo lectura.
+  Copiar talleres a un año en preparación no copia inscripciones. *Motivo:* A-30 (la v1 no tenía año y se trababa
+  en diciembre) y conservar la historia intacta.
+- **D29 — Choques de horario validados en el servicio**, con `select_for_update` sobre el año (bloques) y sobre el
+  taller (inscripciones), en vez de una *exclusion constraint* de Postgres. *Motivo:* el mensaje debe nombrar el
+  taller con el que choca, y cambiar la sala o el docente o reactivar un taller también debe revalidar.
+- **D30 — Los estudiantes de `datos_demo` no llevan RUT ni correo.** *Motivo:* un RUT "inventado" pero válido puede
+  ser el de una persona real.

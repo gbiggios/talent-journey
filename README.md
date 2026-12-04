@@ -40,11 +40,12 @@ Server-rendered, sin frontend separado ([por qué](memoria/decisiones.md)).
 Requisitos: Docker Desktop y [uv](https://docs.astral.sh/uv/).
 
 ```bash
-cp .env.example .env              # completar DJANGO_SECRET_KEY, ADMIN_URL, AUDITORIA_HMAC_KEY y POSTGRES_PASSWORD
+cp .env.example .env              # completar los valores aleatorios (ver comentarios del archivo)
+uv run python manage.py generar_llave_cifrado   # pegar el resultado en CIFRADO_LLAVES
 docker compose up -d db
 uv sync
 uv run python manage.py migrate
-uv run python manage.py datos_demo # colegios y usuarios 100 % ficticios (@ejemplo.cl)
+uv run python manage.py datos_demo # colegios, usuarios, talleres y estudiantes 100 % ficticios
 uv run python manage.py runserver  # http://127.0.0.1:8000
 uv run pytest                      # pruebas, incluida la matriz de aislamiento
 ```

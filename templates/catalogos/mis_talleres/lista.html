@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Mis talleres{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">Mis talleres {% if anio %}{{ anio }}{% endif %}</h1>
+<div class="row g-3">
+{% for t in talleres %}
+  <div class="col-md-6 col-lg-4"><a class="card h-100 text-decoration-none" href="{% url 'mis_talleres:detalle' t.pk %}"><div class="card-body">
+    <h2 class="h5 card-title">{{ t.nombre }}</h2>
+    <p class="card-text text-body-secondary mb-1">{{ t.sala }}</p>
+    <p class="card-text small">{% for b in t.bloques.all %}{{ b }}{% if not forloop.last %} · {% endif %}{% empty %}Sin horario{% endfor %}</p>
+  </div></a></div>
+{% empty %}
+  <p class="text-body-secondary">No tienes talleres a tu cargo {% if anio %}en {{ anio }}{% endif %}.</p>
+{% endfor %}
+</div>
+{% endblock %}

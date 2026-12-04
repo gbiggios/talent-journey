@@ -15,7 +15,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - **A-01 · Crear clases es imposible.** Los botones de `admin/clases.html:11-12` abren `#crearClaseModal` y
   `#crearMultipleClasesModal`, que no existen. Además `gestion_clases.py:41` guarda `fecha` como string → 500 en
   SQLite ("SQLite Date type only accepts Python date objects").
-- **A-02 · Crear taller siempre da 500.** `Taller.objetivo_general` es NOT NULL y ni el modal ni
+- ✅ *(v2, spec 003)* **A-02 · Crear taller siempre da 500.** `Taller.objetivo_general` es NOT NULL y ni el modal ni
   `gestion_talleres.py:30` lo envían.
 - **A-03 · El docente no puede pasar lista en una clase nueva.** `user/docente_clases.py:19` solo lista y actualiza
   filas `AsistenciaEstudiante` existentes; una clase creada por el admin no tiene ninguna (0 casillas). Un alumno
@@ -38,17 +38,17 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Integridad de datos
 
-- **A-10 · Borrar con dependientes da 500**: sala con talleres, taller con clases, estudiante con asistencias,
+- ✅ *(v2, spec 003)* **A-10 · Borrar con dependientes da 500**: sala con talleres, taller con clases, estudiante con asistencias,
   docente con talleres. Sin `cascade`/`ondelete`; en SQLite `PRAGMA foreign_keys` está apagado (huérfanos posibles).
-- **A-11 · Faltan restricciones de unicidad**: planificación (taller, mes) — se crean dos "marzo" y una desaparece de
+- ✅ *(v2, spec 003)* **A-11 · Faltan restricciones de unicidad**: planificación (taller, mes) — se crean dos "marzo" y una desaparece de
   la vista; asistencia (clase, estudiante); inscripción (estudiante, taller). `mes` y `estado` aceptan cualquier texto.
-- **A-12 · Duplicados dan 500** en vez de un mensaje: RUT de estudiante (crear/editar), RUT de docente al editar.
+- ✅ *(v2, spec 003)* **A-12 · Duplicados dan 500** en vez de un mensaje: RUT de estudiante (crear/editar), RUT de docente al editar.
 - **A-13 · Carga Excel todo-o-nada**: un RUT existente → 500 y no carga ninguna fila; columnas mal nombradas →
   `KeyError`; archivo corrupto → `ValueError`; sin rollback; el archivo queda en `uploads/`; RUT sin normalizar.
 - ✅ *(v2, spec 002)* **A-14 · Credenciales duplicadas y desincronizadas.** `DOCENTE.contraseña` no se usa para entrar (columna muerta)
   y cada edición la pisa con el hash del RUT; editar el RUT no cambia `User.username` (no puede entrar con el nuevo);
   crear docente hace dos commits (si falla el segundo queda docente sin usuario y se muestra el SQL crudo).
-- **A-15 · Asignaciones sin validar**: `taller_id` o estudiantes inexistentes crean huérfanos que luego dan 500 en
+- ✅ *(v2, spec 003)* **A-15 · Asignaciones sin validar**: `taller_id` o estudiantes inexistentes crean huérfanos que luego dan 500 en
   `load_students`; no avisa choque de horario (mismo alumno en dos talleres a la misma hora).
 - **A-16 · "Crear múltiples clases" sin validar**: duplica clases si se repite el rango; día fuera de la lista → 500;
   fin < inicio no avisa; acepta un día distinto al horario del taller; sin mensaje de éxito.
@@ -66,7 +66,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Modelo
 
-- **A-30 · No existe el año escolar.** `Planificacion.mes` sin año: tras crear diciembre ya no se puede crear nada y al
+- ✅ *(v2, spec 003)* **A-30 · No existe el año escolar.** `Planificacion.mes` sin año: tras crear diciembre ya no se puede crear nada y al
   año siguiente solo se pisa lo anterior. Inscripciones, talleres y reportes tampoco tienen periodo.
 
 ## Clases, asistencia y reportes
@@ -92,7 +92,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - **A-50 · Navbar docente sin nombre** (`current_user.nombre` no existe).
 - **A-51 · HTML mal cerrado** en `user/docente_dashboard.html` (8 `<div>`, 6 `</div>`).
 - **A-52 · Paginación de docentes pierde el filtro.**
-- **A-53 · Varios**: salas duplicadas, objetivo general vacío, `GET /admin/salas/<id>/edit` solo muestra la lista,
+- ✅ *(v2, spec 003)* **A-53 · Varios**: salas duplicadas, objetivo general vacío, `GET /admin/salas/<id>/edit` solo muestra la lista,
   `talleres/detalle` sin id, `attendance_details` no lista inscritos sin registro.
 - **A-54 · Código muerto restante**: `user/planificaciones_taller.html`, segunda instancia `Mail()` en
   `extensions.py`, `Cache` sin uso, `AsistenciaEstudianteForm`/`BitacoraForm` instanciados sin validar,
@@ -118,7 +118,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   asignación (hoy lista como "disponibles" a los ya inscritos); cupos y conteo de inscritos por taller.
 - **F-04 · Carga masiva**: plantilla servida por la app (hoy es un link a un Drive personal), validación previa,
   resumen "N cargados / M omitidos", actualizar existentes, validar formato de RUT.
-- **F-05 · Datos del taller**: objetivo general en el modal, cupo, horarios fuera de la lista fija; detectar
+- ✅ *(v2, spec 003)* **F-05 · Datos del taller**: objetivo general en el modal, cupo, horarios fuera de la lista fija; detectar
   conflictos de sala, docente o estudiante en el mismo horario.
 - **F-06 · Dashboard admin con indicadores**: clases de hoy, % de asistencia del mes, planificaciones pendientes.
 - **F-07 · Panel docente**: clase de hoy y próximas, alumnos del taller con curso y contacto, "todos presentes",

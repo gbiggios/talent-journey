@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Talleres{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Talleres {% if anio %}{{ anio }}{% endif %}</h1>
+  <div class="d-flex gap-2">
+    {% if anios %}
+      <form method="get" class="d-flex gap-2">
+        <select name="anio" class="form-select form-select-sm" aria-label="Año">{% for a in anios %}<option value="{{ a.pk }}"{% if a.pk == anio.pk %} selected{% endif %}>{{ a }} ({{ a.get_estado_display|lower }})</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Ver</button>
+      </form>
+    {% endif %}
+    {% if anio and not anio.cerrado %}<a class="btn btn-primary" href="{% url 'talleres:nuevo' %}">Nuevo taller</a>{% endif %}
+  </div>
+</div>
+{% if not anio %}
+  <div class="alert alert-info">Primero <a href="{% url 'anios:lista' %}">crea el año escolar</a>.</div>
+{% else %}
+  {% if anio.cerrado %}<div class="alert alert-secondary">El año {{ anio }} está cerrado: solo consulta.</div>{% endif %}
+  <table class="table align-middle">
+    <thead><tr><th>Taller</th><th>Horario</th><th>Sala</th><th>Docente</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for t in talleres %}
+      <tr {% if not t.activo %}class="text-body-secondary"{% endif %}>
+        <td><a href="{% url 'talleres:detalle' t.pk %}">{{ t.nombre }}</a></td>
+        <td>{% for b in t.bloques.all %}{{ b }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="text-body-secondary">Sin horario</span>{% endfor %}</td>
+        <td>{{ t.sala }}</td><td>{{ t.docente.usuario.nombre }}</td>
+        <td>{% if t.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-body-secondary">No hay talleres en {{ anio }}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}
