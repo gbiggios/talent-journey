@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from talent.auditoria.models import Evento
 from talent.auditoria.services import hmac_identificador, registrar_evento
-from talent.colegios.contexto import en_colegio, requerir_colegio_actual
+from talent.colegios.contexto import en_colegio, plataforma, requerir_colegio_actual
 from talent.colegios.models import Invitacion, Membresia
 
 
@@ -123,7 +123,10 @@ def _vigente(invitacion):
 
 def buscar(request, token):
     """Invitación válida para ese token. Cualquier problema produce el mismo error (no revela la causa)."""
-    invitacion = Invitacion.sin_aislamiento.select_related("colegio").filter(token_hash=_hash(token)).first()
+    with plataforma():
+        invitacion = (
+            Invitacion.sin_aislamiento.select_related("colegio").filter(token_hash=_hash(token)).first()
+        )
     if not _vigente(invitacion):
         registrar_evento(
             Evento.Accion.INVITACION_INVALIDA,
@@ -146,12 +149,13 @@ def aceptar(request, token, *, usuario=None, nombre="", clave=""):
     - Sin `usuario`: crea la cuenta con el nombre y la clave elegidos.
     - Con `usuario`: debe ser la cuenta del correo invitado (ya autenticada por quien llama).
     """
-    invitacion = (
-        Invitacion.sin_aislamiento.select_for_update(of=("self",))
-        .select_related("colegio")
-        .filter(token_hash=_hash(token))
-        .first()
-    )
+    with plataforma():
+        invitacion = (
+            Invitacion.sin_aislamiento.select_for_update(of=("self",))
+            .select_related("colegio")
+            .filter(token_hash=_hash(token))
+            .first()
+        )
     if not _vigente(invitacion):
         raise InvitacionInvalida
     Usuario = get_user_model()

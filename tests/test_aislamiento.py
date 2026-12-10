@@ -8,7 +8,13 @@ from django.urls import URLResolver, get_resolver, reverse
 
 from talent.auditoria.models import Evento
 from talent.catalogos.models import Sala
-from talent.colegios.contexto import AccesoEntreColegios, ColegioNoDefinido, colegio_actual, en_colegio
+from talent.colegios.contexto import (
+    AccesoEntreColegios,
+    ColegioNoDefinido,
+    colegio_actual,
+    en_colegio,
+    plataforma,
+)
 from talent.colegios.models import ColegioManager, ColegioModel
 
 from .conftest import crear_sala, entrar
@@ -67,6 +73,7 @@ def test_todo_modelo_de_colegio_hereda_colegiomodel():
 
 def test_sin_aislamiento_solo_se_usa_en_modulos_permitidos():
     permitidos = {
+        RAIZ / "talent" / "colegios" / "contexto.py",  # define plataforma() (spec 010)
         RAIZ / "talent" / "colegios" / "models.py",
         RAIZ / "talent" / "colegios" / "permisos.py",
         RAIZ / "talent" / "colegios" / "admin.py",  # conteos del panel de plataforma (spec 009)
@@ -77,7 +84,7 @@ def test_sin_aislamiento_solo_se_usa_en_modulos_permitidos():
         for archivo in (RAIZ / "talent").rglob("*.py")
         if "migrations" not in archivo.parts
         and archivo not in permitidos
-        and "sin_aislamiento" in archivo.read_text(encoding="utf-8")
+        and any(marca in archivo.read_text(encoding="utf-8") for marca in ("sin_aislamiento", "plataforma()"))
     ]
     assert infractores == []
 
@@ -107,7 +114,8 @@ def test_matriz_otro_colegio_responde_404_y_no_cambia_nada(cliente, colegio_a, a
     fabrica, _ = RUTAS_CON_ID[ruta]
     objeto = fabrica(colegio_a)
     modelo = type(objeto)
-    antes = modelo._base_manager.filter(pk=objeto.pk).values().get()
+    with plataforma():
+        antes = modelo._base_manager.filter(pk=objeto.pk).values().get()
 
     entrar(cliente, admin_b)
     url = reverse(ruta, kwargs={"pk": objeto.pk})
@@ -115,7 +123,8 @@ def test_matriz_otro_colegio_responde_404_y_no_cambia_nada(cliente, colegio_a, a
 
     assert respuesta.status_code == 404
     assert "No encontramos" in respuesta.content.decode()
-    assert modelo._base_manager.filter(pk=objeto.pk).values().get() == antes
+    with plataforma():
+        assert modelo._base_manager.filter(pk=objeto.pk).values().get() == antes
     assert Evento.objects.filter(
         accion=Evento.Accion.ACCESO_OTRO_COLEGIO_DENEGADO, recurso_id=str(objeto.pk), actor=admin_b
     ).exists()

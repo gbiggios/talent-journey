@@ -17,13 +17,12 @@ jobs:
       db:
         image: postgres:17
         env:
-          POSTGRES_DB: talent
-          POSTGRES_USER: talent
-          # Contenedor efímero, solo accesible dentro del runner: sin contraseña fija en el repo.
+          # El superusuario solo crea el rol de la app; las pruebas corren con un rol sin superusuario porque un
+          # superusuario se salta Row Level Security (spec 010). Contenedor efímero: sin contraseña fija.
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U talent -d talent"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 3s --health-retries 10
 
     env:
@@ -46,6 +45,11 @@ jobs:
           llave=$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
           echo "::add-mask::$llave"
           echo "CIFRADO_LLAVES=$llave" >> "$GITHUB_ENV"
+
+      - name: Rol de la app sin superusuario (para que RLS aplique en las pruebas)
+        run: |
+          psql -h 127.0.0.1 -U postgres -c "CREATE ROLE talent LOGIN CREATEDB NOSUPERUSER NOBYPASSRLS"
+          psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE talent OWNER talent"
 
       - uses: astral-sh/setup-uv@v6
         with:

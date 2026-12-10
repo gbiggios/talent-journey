@@ -13,7 +13,7 @@ from django.db import connection
 from talent.auditoria.models import Evento
 from talent.catalogos.models import AnioEscolar, Estudiante, Taller
 from talent.clases.models import Asistencia, Bitacora, Clase, Planificacion
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.colegios.models import Membresia
 from talent.importacion.v1 import bloque_de, motivo_de
 from talent.reportes.services import informe_taller, periodo_por_defecto
@@ -126,13 +126,14 @@ def test_aplicar_trae_todo_con_las_reglas_de_la_v2(base, colegio_a):
 
 def test_lo_cifrado_no_queda_en_claro(base, colegio_a):
     importar(base, colegio_a, "--aplicar")
-    with connection.cursor() as cursor:
+    with plataforma(), connection.cursor() as cursor:  # lectura cruda: RLS la limitaría al colegio activo
         cursor.execute("SELECT texto FROM clases_bitacora")
         bitacoras = " ".join(t for (t,) in cursor.fetchall())
         cursor.execute("SELECT nota FROM clases_asistencia WHERE nota IS NOT NULL")
         notas = " ".join(t for (t,) in cursor.fetchall())
         cursor.execute("SELECT rut FROM catalogos_estudiante WHERE rut IS NOT NULL")
         ruts = " ".join(t for (t,) in cursor.fetchall())
+    assert bitacoras and notas and ruts  # que la lectura cruda sí vea filas
     assert "Ensayo general" not in bitacoras and "Certificado" not in notas and "12345678" not in ruts
 
 

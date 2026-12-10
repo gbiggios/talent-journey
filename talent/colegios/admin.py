@@ -16,6 +16,7 @@ from talent.auditoria.services import registrar_evento
 from talent.catalogos.models import AnioEscolar, Estudiante, Taller
 from talent.cuentas import invitaciones
 
+from .contexto import plataforma
 from .contrato import CONTRATO_VERSION
 from .middleware import CLAVE_SOPORTE
 from .models import AccesoSoporte, Colegio, Membresia
@@ -90,6 +91,20 @@ class ColegioAdmin(RegistraCambiosPlataforma, admin.ModelAdmin):
         if db_field.name == "estado":
             kwargs["choices"] = [c for c in Colegio.Estado.choices if c[0] != Colegio.Estado.ELIMINADO]
         return super().formfield_for_choice_field(db_field, request, **kwargs)
+
+    def changelist_view(self, request, extra_context=None):
+        with plataforma():  # los conteos por colegio cruzan colegios (D61)
+            respuesta = super().changelist_view(request, extra_context)
+            if hasattr(respuesta, "render"):
+                respuesta.render()
+        return respuesta
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        with plataforma():
+            respuesta = super().changeform_view(request, object_id, form_url, extra_context)
+            if hasattr(respuesta, "render"):
+                respuesta.render()
+        return respuesta
 
     def get_queryset(self, request):
         ultima = Evento.objects.filter(colegio=OuterRef("pk")).order_by("-fecha").values("fecha")[:1]

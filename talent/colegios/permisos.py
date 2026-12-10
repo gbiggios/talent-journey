@@ -8,6 +8,8 @@ from django.shortcuts import redirect
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
 
+from .contexto import plataforma
+
 
 def requiere_rol(*roles):
     """La vista exige sesión, un colegio activo y uno de los roles indicados en ese colegio."""
@@ -40,7 +42,9 @@ def obtener_del_colegio_o_404(request, modelo, pk):
     try:
         return modelo.objects.get(pk=pk)
     except modelo.DoesNotExist:
-        if modelo.sin_aislamiento.filter(pk=pk).exists():
+        with plataforma():  # ¿existe en otro colegio? Solo para auditarlo (la base lo oculta por RLS)
+            ajeno = modelo.sin_aislamiento.filter(pk=pk).exists()
+        if ajeno:
             registrar_evento(
                 Evento.Accion.ACCESO_OTRO_COLEGIO_DENEGADO,
                 request=request,

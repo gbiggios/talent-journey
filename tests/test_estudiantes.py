@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from talent.auditoria.models import Evento
 from talent.catalogos.models import Estudiante
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 
 from .conftest import entrar
 from .fabricas import crear_estudiante
@@ -63,7 +63,7 @@ def test_el_indice_ciego_no_se_cruza_entre_colegios(colegio_a, colegio_b):
 
 def test_rut_y_correo_cifrados_en_la_base(colegio_a):
     crear_estudiante(colegio_a, rut=RUT_NORMALIZADO, correo="martina.soto@colegio.cl")
-    with connection.cursor() as cur:
+    with plataforma(), connection.cursor() as cur:  # lectura cruda: RLS la limitaría al colegio activo
         cur.execute("SELECT rut, correo, rut_indice FROM catalogos_estudiante")
         rut, correo, indice = cur.fetchone()
     for guardado in (rut, correo, indice):

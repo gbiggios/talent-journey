@@ -10,7 +10,7 @@ from django.db import connection
 from talent.auditoria.models import Evento
 from talent.catalogos.models import Estudiante
 from talent.catalogos.services.estudiantes import buscar
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.cuentas.models import DispositivoTOTP
 
 from .conftest import activar_mfa, crear_usuario
@@ -38,7 +38,7 @@ def _crudos():
         "SELECT texto FROM clases_bitacora",
         "SELECT secreto FROM cuentas_dispositivototp",
     ]
-    with connection.cursor() as cursor:
+    with plataforma(), connection.cursor() as cursor:  # lectura cruda: RLS la limitaría al colegio activo
         valores = []
         for consulta in consultas:
             cursor.execute(consulta)
@@ -48,7 +48,9 @@ def _crudos():
 
 def _se_leen_con(llave):
     try:
-        for token in _crudos():
+        tokens = _crudos()
+        assert len(tokens) == 5  # si RLS ocultara filas, la prueba pasaría sin probar nada
+        for token in tokens:
             Fernet(llave.encode()).decrypt(token.encode())
     except InvalidToken:
         return False

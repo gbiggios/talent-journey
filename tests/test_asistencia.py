@@ -9,7 +9,7 @@ from django.utils import timezone
 from talent.auditoria.models import Evento
 from talent.catalogos.models import AnioEscolar
 from talent.clases.models import Asistencia
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.colegios.models import Membresia
 
 from .conftest import entrar
@@ -207,7 +207,7 @@ def test_la_nota_queda_cifrada(colegio_a):
     anio = crear_anio_en_curso(colegio_a)
     taller = crear_taller(colegio_a, anio=anio)
     registrar(crear_clase(taller), crear_estudiante(colegio_a), presente=False, motivo="salud", nota="Asma")
-    with connection.cursor() as cur:
+    with plataforma(), connection.cursor() as cur:  # lectura cruda: RLS la limitaría al colegio activo
         cur.execute("SELECT nota FROM clases_asistencia")
         (nota,) = cur.fetchone()
     assert nota and "Asma" not in nota

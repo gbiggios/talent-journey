@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from talent.auditoria.models import Evento
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.colegios.models import Invitacion, Membresia
 
 from .conftest import CLAVE, entrar
@@ -37,7 +37,8 @@ def test_invitar_envia_correo_y_guarda_solo_el_hash(cliente, admin_a, colegio_a)
     assert correo.to == ["nueva@ejemplo.cl"] and "Colegio A" in correo.subject
     (invitacion,) = _invitaciones(colegio_a)
     assert invitacion.token_hash == hashlib.sha256(token.encode()).hexdigest()
-    assert token not in str(Invitacion._base_manager.filter(pk=invitacion.pk).values().get())
+    with plataforma():
+        assert token not in str(Invitacion._base_manager.filter(pk=invitacion.pk).values().get())
     evento = Evento.objects.get(accion=Evento.Accion.INVITACION_CREADA)
     assert "@" not in str(evento.detalle) and evento.colegio == colegio_a
 
@@ -101,7 +102,10 @@ def test_invitaciones_invalidas_dan_el_mismo_mensaje(cliente, otro_cliente, admi
     token = _invitar(cliente)
     (invitacion,) = _invitaciones(colegio_a)
     if estado == "vencida":
-        Invitacion._base_manager.filter(pk=invitacion.pk).update(expira=timezone.now() - timedelta(minutes=1))
+        with plataforma():
+            Invitacion._base_manager.filter(pk=invitacion.pk).update(
+                expira=timezone.now() - timedelta(minutes=1)
+            )
     elif estado == "revocada":
         cliente.enviar(reverse("personas:revocar_invitacion", kwargs={"pk": invitacion.pk}))
     elif estado == "colegio_suspendido":

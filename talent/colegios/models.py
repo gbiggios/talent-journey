@@ -7,7 +7,7 @@ from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
-from .contexto import AccesoEntreColegios, requerir_colegio_actual
+from .contexto import AccesoEntreColegios, colegio_actual, en_colegio, requerir_colegio_actual
 
 
 class Colegio(models.Model):
@@ -165,6 +165,14 @@ class ColegioModel(models.Model):
         if self.colegio_id != requerir_colegio_actual().pk:
             raise AccesoEntreColegios("El objeto pertenece a otro colegio.")
         return super().delete(*args, **kwargs)
+
+    def refresh_from_db(self, *args, **kwargs):
+        # Releer un objeto que ya se tiene es leerlo en su propio colegio; con RLS (spec 010), sin colegio
+        # activo la base no lo devolvería.
+        if colegio_actual() is None and self.colegio_id is not None:
+            with en_colegio(Colegio.objects.get(pk=self.colegio_id)):
+                return super().refresh_from_db(*args, **kwargs)
+        return super().refresh_from_db(*args, **kwargs)
 
 
 class Invitacion(ColegioModel):

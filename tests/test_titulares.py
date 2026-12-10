@@ -14,7 +14,7 @@ from talent.catalogos.models import Estudiante, Inscripcion
 from talent.catalogos.services import talleres as servicio_talleres
 from talent.catalogos.services.talleres import Rechazo
 from talent.clases.services.asistencia import nomina
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.colegios.models import Membresia
 from talent.reportes.services import informe_taller, periodo_por_defecto
 
@@ -192,7 +192,7 @@ def test_anonimizar_borra_la_identidad_y_conserva_los_porcentajes(cliente, admin
 
     respuesta = _accion(cliente, "anonimizar", martina, confirmacion="ANONIMIZAR")
     assert "1 inscripciones dadas de baja y 1 notas borradas" in respuesta.content.decode()
-    with connection.cursor() as cursor:
+    with plataforma(), connection.cursor() as cursor:  # lectura cruda: RLS la limitaría al colegio activo
         cursor.execute(
             "SELECT nombres, apellidos, curso, rut, rut_indice, correo, activo "
             "FROM catalogos_estudiante WHERE id = %s",

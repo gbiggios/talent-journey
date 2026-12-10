@@ -61,7 +61,13 @@ INSTALLED_APPS = [
 FILE_UPLOAD_HANDLERS = ["talent.core.subidas.SubidaEnMemoria"]
 SUBIDA_MAX_BYTES = 2 * 1024 * 1024
 
+# Proxies cuya cabecera X-Real-IP se acepta (spec 010, R4). Vacío fuera del servidor.
+PROXIES_CONFIABLES = [p.strip() for p in env("PROXIES_CONFIABLES", "").split(",") if p.strip()]
+# django-axes cuenta intentos por REMOTE_ADDR, que IPRealMiddleware ya dejó con la IP real.
+AXES_IPWARE_META_PRECEDENCE_ORDER = ("REMOTE_ADDR",)
+
 MIDDLEWARE = [
+    "talent.core.middleware.IPRealMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "talent.core.middleware.PermissionsPolicyMiddleware",

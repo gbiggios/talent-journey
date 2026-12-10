@@ -8,7 +8,7 @@ from django.urls import reverse
 from talent.auditoria.models import Evento
 from talent.catalogos.models import AnioEscolar
 from talent.clases.models import Bitacora
-from talent.colegios.contexto import en_colegio
+from talent.colegios.contexto import en_colegio, plataforma
 from talent.colegios.models import Membresia
 
 from .conftest import entrar
@@ -111,7 +111,7 @@ def test_texto_cifrado_y_fuera_de_la_auditoria(cliente, docente_a, colegio_a):
     clase = crear_clase(taller, fecha=hoy() - timedelta(days=1))
     entrar(cliente, docente_a)
     _guardar(cliente, clase, TEXTO)
-    with connection.cursor() as cur:
+    with plataforma(), connection.cursor() as cur:  # lectura cruda: RLS la limitaría al colegio activo
         cur.execute("SELECT texto FROM clases_bitacora")
         (guardado,) = cur.fetchone()
     assert "repertorio" not in guardado

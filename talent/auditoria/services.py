@@ -15,7 +15,7 @@ def hmac_identificador(valor):
 
 
 def ip_de(request):
-    # Detrás del proxy de producción (spec 010) se confiará en la IP que entregue el proxy.
+    # Detrás del proxy, IPRealMiddleware ya dejó aquí la IP que entregó el proxy de confianza (spec 010).
     return request.META.get("REMOTE_ADDR") if request is not None else None
 
 

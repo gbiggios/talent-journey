@@ -1,4 +1,4 @@
-"""Producción: HTTPS obligatorio y cookies seguras (plan §6). El despliegue llega en la spec 010."""
+"""Producción: HTTPS obligatorio y cookies seguras (plan §6). Despliegue en deploy/ (spec 010)."""
 
 from .base import *  # noqa: F403
 from .base import env
@@ -26,7 +26,23 @@ MAILERS = {
             "port": int(env("EMAIL_PORT", "587")),
             "username": env("EMAIL_HOST_USER", ""),
             "password": env("EMAIL_HOST_PASSWORD", ""),
-            "use_tls": True,
+            # Solo el SMTP local del ensayo (Mailpit en 127.0.0.1) va sin TLS (spec 010).
+            "use_tls": env("EMAIL_USE_TLS", "1") == "1",
         },
     }
+}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Talent Journey <no-responder@talent.ejemplo.cl>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# Errores 500 y alertas de `vigilar` al operador (plan §8; spec 010, R7). Formato: "Nombre <correo>,…".
+ADMINS = [a.strip() for a in env("ADMINS", "").split(",") if a.strip()]
+LOGGING["handlers"]["correo_operador"] = {  # noqa: F405
+    "class": "django.utils.log.AdminEmailHandler",
+    "level": "ERROR",
+    "filters": ["sin_datos_personales"],
+}
+LOGGING["loggers"]["django.request"] = {  # noqa: F405
+    "handlers": ["consola", "correo_operador"],
+    "level": "ERROR",
+    "propagate": False,
 }
