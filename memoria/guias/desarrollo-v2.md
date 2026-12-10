@@ -84,6 +84,12 @@ Para tener una base v1 de prueba: `git worktree add build/v1-flask v1-flask`, co
 `instance/talent_journey.db`. En la base local de desarrollo el "Colegio Importado (prueba v1)" quedó **eliminado**
 (se usó para probar la spec 008); para repetir la importación, crear otro colegio y otra administradora.
 
+**RLS (spec 010):** la base de desarrollo y la de CI usan un rol **sin superusuario**; con un superusuario las
+políticas no aplican y `tests/test_rls.py` falla a propósito. Para leer la base cruda en una prueba, usar
+`plataforma()`.
+
+**Despliegue:** ver [`deploy/README.md`](../../deploy/README.md).
+
 ## Verificar (lo mismo que CI)
 
 ```bash

@@ -104,7 +104,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - ✅ *(v2, spec 001)* **A-61 · Sin páginas de error en español** (403/404/500/CSRF muestran Werkzeug en inglés); el token CSRF caduca a
   1 h y se pierde el texto de una bitácora larga (*sin verificar en tiempo real*).
 - ✅ *(v2, spec 001)* **A-62 · Sin migraciones**: cualquier cambio de esquema obliga a borrar la BD.
-- **A-63 · No listo para desplegar**: sin servidor WSGI, cookies sin `Secure`/`SameSite`, sin `ProxyFix`, README sin
+- ✅ *(v2, spec 010)* **A-63 · No listo para desplegar**: sin servidor WSGI, cookies sin `Secure`/`SameSite`, sin `ProxyFix`, README sin
   instrucciones de despliegue.
 - ✅ *(v2, spec 001)* **A-64 · Fechas dependen de la zona horaria del servidor** (`datetime.now()`/`date.today()` sin TZ) (*sin verificar*).
 - **A-65 · README promete funciones que hoy no funcionan** (asistencia y planificación del docente, cambio de clave).

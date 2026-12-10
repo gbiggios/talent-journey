@@ -20,6 +20,11 @@
   taller, o un RUT (D38).
 - **Carga masiva** (v2): alta o actualización de estudiantes desde una planilla `.xlsx`, en dos pasos (revisar y
   confirmar), con plantilla servida por la app (D47, D48).
+- **RLS (Row Level Security)**: políticas de PostgreSQL que limitan las filas visibles al colegio fijado en la
+  conexión (`app.colegio_id`); segunda capa de aislamiento (D65).
+- **Modo plataforma**: `plataforma()`, la excepción explícita y acotada a RLS para los módulos que deben ver entre
+  colegios (auditar un acceso ajeno, invitaciones, panel de plataforma).
+- **Ensayo del piloto**: despliegue completo en el CT 117 del mini PC, accesible solo por Tailscale (D64).
 - **Contrato de encargo**: contrato entre el colegio (responsable) y Talent Journey (encargado); el colegio acepta
   la versión vigente en la app antes de usarla (D58). Hoy es un borrador pendiente de revisión legal.
 - **Modo soporte**: acceso temporal (≤ 60 min) y de solo lectura del operador a un colegio, con motivo, auditado

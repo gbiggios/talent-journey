@@ -229,3 +229,27 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   "Personas" (F-08). *Motivo:* no hay SSO; las cuentas vaciadas al eliminar un colegio quedan inactivas y siguen
   fuera.
 
+## Spec 010 (2026-12-09)
+
+- **D64 — Despliegue en ensayo en el mini PC, solo por Tailscale.** CT 117 Debian 12 con nginx, gunicorn,
+  PostgreSQL 17 local, Mailpit y temporizadores systemd. nginx y nftables aceptan solo al router de Tailscale.
+  Certificado de una CA propia. *Motivo:* es un proyecto de portafolio; se ensaya todo lo del piloto sin exponer
+  nada a internet.
+- **D65 — RLS forzado en todas las tablas de colegio.**
+  - Cómo: `fijar_colegio` escribe `app.colegio_id` en la conexión, y `plataforma()` es la única excepción, en los
+    módulos que ya podían cruzar colegios.
+  - Requisitos: la app y las pruebas usan un rol sin superusuario (también en CI); `refresh_from_db` relee en el
+    colegio del propio objeto.
+  - *Motivo:* defensa en profundidad del principio I; si la app olvida filtrar, la base no entrega nada.
+- **D66 — IP real solo desde proxies de confianza** (`IPRealMiddleware` + `PROXIES_CONFIABLES`), validando que sea
+  una IP. nginx define las cabeceras una sola vez (el `proxy_params` de Debian duplicaba `X-Real-IP` y daba 500).
+- **D67 — Respaldos cifrados con `age`:**
+  - el volcado lo hace el superusuario por socket local, porque RLS se lo ocultaría al rol de la app;
+  - copia en otro disco y 30 días de retención;
+  - la llave privada vive fuera del servidor y la restauración la recibe por stdin.
+  - *Motivo:* plan §7.
+- **D68 — Vigilancia por la auditoría** (`vigilar` cada hora) con alertas agrupadas y correo al operador; errores
+  500 por `AdminEmailHandler`; `DisallowedHost` solo al registro. *Motivo:* plan §8 sin montar un servicio de
+  monitoreo para el ensayo.
+- **D69 — Documentos legales como borradores de portafolio** en `docs/legal/`, marcados como no revisados.
+

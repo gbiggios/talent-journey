@@ -1,6 +1,6 @@
 # Estado actual
 
-*Última actualización: 2026-12-09*
+*Última actualización: 2026-12-09 (spec 010)*
 
 ## Dónde estamos
 
@@ -23,19 +23,23 @@
     exporte completo del colegio, eliminación al terminar el contrato con constancia y rotación de llaves;
   - **009**: plataforma. Contrato aceptado en la app, modo soporte de solo lectura y auditado, límites del plan,
     paneles con indicadores, panel de plataforma con uso por colegio, umbral por colegio, búsqueda y paginación de
-    talleres y personas, y enlace de restablecimiento de clave.
+    talleres y personas, y enlace de restablecimiento de clave;
+  - **010**: despliegue en ensayo. CT 117 del mini PC solo por Tailscale, nginx + gunicorn + PostgreSQL local,
+    **RLS** en la base, respaldos cifrados con restauración probada, vigilancia horaria, escaneo ZAP y simulacro.
 
-  Verificación: **452 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
+  **El roadmap v2 está completo.** Verificación: **469 pruebas** (con RLS activo), guiones de navegador en verde y CI de GitHub. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask`.
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **010 — Despliegue del piloto** (A-63):
-   - servidor endurecido con TLS, RLS en Postgres, respaldos cifrados con prueba de restauración y monitoreo;
-   - programar `aplicar_retencion`, custodiar las llaves fuera del servidor, SMTP real e IP real tras el proxy;
-   - escaneo ZAP, simulacro de incidente y documentos legales (el contrato revisado reemplaza al borrador, D58).
+Nada obligatorio: es un proyecto de portafolio. Si algún día hubiera un piloto real, la lista está en
+`deploy/README.md` §5:
+- dominio, Let's Encrypt y correo real;
+- copia de respaldos fuera del sitio y GlitchTip;
+- Django 6.2 LTS;
+- revisión legal de `docs/legal/`.
 
 ## Pendientes y riesgos conocidos
 
@@ -46,10 +50,15 @@
 - **Despliegue (spec 010):** SMTP real y la IP real del cliente detrás del proxy (para axes y la auditoría).
 - **Llaves:** se rotan con `rotar_llaves` (spec 008). Perder `INDICE_CIEGO_LLAVE` no pierde datos (se recalcula
   desde los RUT); perder **todas** las llaves de `CIFRADO_LLAVES` sí: guardarlas fuera del servidor (spec 010).
-- **Retención:** `aplicar_retencion` hay que programarlo a diario en el servidor (spec 010).
+- **Piloto (ensayo):**
+  - **dónde:** CT 117 `talent-piloto` en 10.51.79.16, solo por Tailscale;
+  - **llaves** fuera del servidor en `build/piloto/llaves/` del PC: pasarlas a un gestor de contraseñas;
+  - **certificado** de una CA propia; vence en 397 días;
+  - **IP compartida:** la auditoría ve la IP del router de Tailscale.
 - **Nómina al reinscribir:** reinscribir a alguien reemplaza su fecha de alta, así que no aparece en clases de su
   primer período que aún no tienen asistencia (research R4 de la spec 004). Si molesta en el piloto, guardar el
   historial de altas y bajas.
+- **Contrato y legales:** borradores de portafolio (`docs/legal/`), sin revisión legal.
 - **PC de desarrollo sin virtualización:** desde el cambio al Ryzen 5700X, SVM está apagado en la BIOS y Docker no
   arranca. La base de desarrollo corre en el mini PC (CT 116, ver la guía). Para volver a Docker local, activar SVM.
 - **Fuera del código:**

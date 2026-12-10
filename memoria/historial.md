@@ -2,6 +2,54 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-09 — Spec 010 (v2): Despliegue del piloto (ensayo) ✅
+
+Spec: [`specs/010-despliegue-piloto/`](../specs/010-despliegue-piloto/spec.md). Aplica el plan de seguridad
+§6–§10. **Con esto el roadmap v2 queda completo.**
+
+**Hecho**
+- **En la app:**
+  - **RLS** forzado en las 12 tablas de colegio (D65);
+  - IP real tras el proxy (D66);
+  - comando `vigilar` y errores 500 por correo (D68);
+  - gunicorn y ajustes de producción;
+  - CI con un rol sin superusuario.
+- **Infraestructura como código** en `deploy/`:
+  - `aprovisionar.sh` y `desplegar.sh`;
+  - nginx (TLS 1.2+, límite de tasa en `/entrar/`, solo el router de Tailscale);
+  - nftables;
+  - unidades y temporizadores systemd (respaldo, retención, vigilancia, sesiones);
+  - respaldo y prueba de restauración.
+- **Piloto en línea:** CT 117 `talent-piloto` (10.51.79.16) en el Proxmox, con datos demo sintéticos; llaves de la
+  CA, de respaldos y de la app fuera del servidor (D64, D67).
+- Guía de despliegue, informe del simulacro, borradores legales (D69) y README del portafolio actualizado.
+
+**Verificado**
+- **469 pruebas**, ahora con RLS activo en desarrollo y en CI. Nuevas:
+  - RLS: filas ajenas, sin contexto, escritura cruzada, contrato sobre todas las tablas y rol sin superusuario;
+  - IP real, incluida la cabecera duplicada;
+  - `vigilar`.
+- **RLS destapó dos pruebas que pasaban vacías** (leían la base cruda y comprobaban que algo "no aparece"): ahora
+  leen en modo plataforma y exigen filas.
+- **Piloto:**
+  - 14 de 14 comprobaciones HTTPS con el certificado verificado (TLS 1.3, HSTS, CSP, cookies `__Host-`, TLS 1.1
+    rechazado, 301 a HTTPS, `Host` inválido 400);
+  - conexiones desde la LAN sin Tailscale bloqueadas;
+  - 7 de 7 en Edge, con la auditoría registrando la IP del router aunque el navegador enviara una `X-Real-IP` falsa.
+- **Respaldo y restauración:** el respaldo cifrado se restauró en el CT 116 con la llave enviada por stdin y los
+  conteos de las 32 tablas coinciden.
+- **ZAP** (araña + escaneo activo): 0 altas, 0 medias, 0 bajas y 6 informativas, explicadas en
+  `deploy/README.md`.
+- **Simulacro de fuerza bruta** ([informe](simulacros/2026-12-09-fuerza-bruta.md)):
+  - nginx frenó 21 de 25 intentos y axes bloqueó la cuenta;
+  - `vigilar` avisó al operador y él la desactivó desde el panel (auditado);
+  - dejó tres mejoras aplicadas.
+- **Bug real del despliegue:** `X-Real-IP` duplicada por `proxy_params` daba 500 al entrar. El correo de error
+  llegó al operador; se corrigieron nginx y la app.
+
+**Pendiente** (solo para un piloto real): dominio y Let's Encrypt, correo real, respaldos fuera del sitio,
+GlitchTip, Django 6.2 LTS y revisión legal.
+
 ## 2026-12-09 — Spec 009 (v2): Plataforma ✅
 
 Spec: [`specs/009-plataforma/`](../specs/009-plataforma/spec.md). Aplica el §8 (soporte auditado) y el §9.1
