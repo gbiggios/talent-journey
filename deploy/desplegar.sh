@@ -34,6 +34,7 @@ echo "== Servicios"
 install -m 644 "$APP"/deploy/systemd/*.service "$APP"/deploy/systemd/*.timer /etc/systemd/system/
 sed "s/__ROUTER_TAILSCALE__/$(cat /etc/talent/router-tailscale)/g" "$APP/deploy/nginx/talent.conf" \
   > /etc/nginx/sites-available/talent
+install -m 644 "$APP/deploy/nginx/talent_proxy.conf" /etc/nginx/talent_proxy.conf
 ln -sf /etc/nginx/sites-available/talent /etc/nginx/sites-enabled/talent
 rm -f /etc/nginx/sites-enabled/default
 nginx -t -q

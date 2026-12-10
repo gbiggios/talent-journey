@@ -26,6 +26,13 @@ def test_desde_el_proxy_de_confianza_se_usa_su_cabecera(cliente, admin_a, settin
     assert _entrar_mal(cliente, HTTP_X_REAL_IP="203.0.113.9") == "203.0.113.9"
 
 
+def test_una_cabecera_que_no_es_una_ip_se_ignora(cliente, admin_a, settings):
+    """Encontrado en el piloto: X-Real-IP enviada dos veces llegaba como "a,b" y daba error 500."""
+    settings.PROXIES_CONFIABLES = ["127.0.0.1"]
+    assert _entrar_mal(cliente, HTTP_X_REAL_IP="10.51.79.139,10.51.79.139") == "127.0.0.1"
+    assert _entrar_mal(cliente, HTTP_X_REAL_IP="no-es-ip") == "127.0.0.1"
+
+
 def test_un_cliente_directo_no_puede_suplantarla(cliente, admin_a, settings):
     settings.PROXIES_CONFIABLES = ["10.9.9.9"]  # el proxy es otro equipo: la conexión de 127.0.0.1 no lo es
     assert _entrar_mal(cliente, HTTP_X_REAL_IP="203.0.113.9") == "127.0.0.1"
