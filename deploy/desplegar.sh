@@ -25,6 +25,9 @@ echo "== Migraciones, estáticos y revisión de producción"
 manage() { (cd "$APP" && "${COMO_TALENT[@]}" bash -c "set -a; . /etc/talent/talent.env; set +a; .venv/bin/python manage.py $*"); }
 manage migrate --noinput
 manage collectstatic --noinput --verbosity 0
+# nginx (www-data) solo puede atravesar /opt/talent y leer los estáticos; los secretos están en /etc/talent.
+chmod o+x /opt/talent "$APP"
+chmod -R o+rX "$APP/staticfiles"
 manage check --deploy --fail-level WARNING
 
 echo "== Servicios"

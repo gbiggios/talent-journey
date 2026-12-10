@@ -91,11 +91,17 @@ fi
 echo "== TLS con una CA propia del ensayo (R3)"
 if [ ! -f /etc/nginx/tls/talent.crt ]; then
   cd /root/entregar
+  # Extensiones completas: los clientes estrictos (Python 3.13, navegadores) exigen keyUsage en la CA y AKI/SKI.
   openssl req -x509 -newkey rsa:3072 -nodes -days 825 -keyout ca.key -out ca.crt \
-    -subj "/CN=Talent Journey CA de ensayo" >/dev/null 2>&1
+    -subj "/CN=Talent Journey CA de ensayo" \
+    -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
+    -addext "subjectKeyIdentifier=hash" >/dev/null 2>&1
   openssl req -newkey rsa:2048 -nodes -keyout /etc/nginx/tls/talent.key -out /tmp/talent.csr \
     -subj "/CN=${NOMBRE}" >/dev/null 2>&1
-  printf "subjectAltName=IP:%s,DNS:%s\nextendedKeyUsage=serverAuth\n" "${IP}" "${NOMBRE}" > /tmp/san.ext
+  printf "%s\n" "subjectAltName=IP:${IP},DNS:${NOMBRE}" "extendedKeyUsage=serverAuth" \
+    "keyUsage=critical,digitalSignature,keyEncipherment" "basicConstraints=critical,CA:FALSE" \
+    "subjectKeyIdentifier=hash" "authorityKeyIdentifier=keyid,issuer" > /tmp/san.ext
   openssl x509 -req -in /tmp/talent.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 397 \
     -extfile /tmp/san.ext -out /etc/nginx/tls/talent.crt >/dev/null 2>&1
   chmod 600 /etc/nginx/tls/talent.key
