@@ -69,6 +69,18 @@ def test_acciones_que_siempre_se_informan(operador, colegio_a):
 
 
 @pytest.mark.django_db
+def test_los_bloqueos_repetidos_son_una_alerta():
+    """Del simulacro: nueve bloqueos de la misma IP aparecían como nueve alertas."""
+    for _ in range(9):
+        Evento.objects.create(
+            accion=A.CUENTA_BLOQUEADA, ip="10.51.79.139", resultado=Evento.Resultado.DENEGADO
+        )
+    salida = vigilar()
+    assert salida.count("Cuenta bloqueada por intentos") == 1
+    assert "Cuenta bloqueada por intentos (10.51.79.139): 9 veces, la última el" in salida
+
+
+@pytest.mark.django_db
 def test_solo_la_ventana_pedida():
     _fallidos(10, "10.0.0.5")
     # Los eventos son inmutables (no se pueden mover en el tiempo): una ventana de 0 minutos los deja fuera.

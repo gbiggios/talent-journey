@@ -46,3 +46,10 @@ LOGGING["loggers"]["django.request"] = {  # noqa: F405
     "level": "ERROR",
     "propagate": False,
 }
+# Un Host inválido es ruido de escáneres: queda en el registro, sin correo (simulacro de la spec 010).
+LOGGING["loggers"]["django.security.DisallowedHost"] = {  # noqa: F405
+    "handlers": ["consola"],
+    "level": "ERROR",
+    "propagate": False,
+}
+EMAIL_SUBJECT_PREFIX = "[Talent Journey] "

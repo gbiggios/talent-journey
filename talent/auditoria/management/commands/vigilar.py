@@ -49,12 +49,18 @@ def alertas(desde):
         for quien, n in ajenos.items()
         if n >= ACCESOS_AJENOS
     ]
+    # Agrupadas por acción, quién y dónde: nueve bloqueos seguidos son una alerta, no nueve (simulacro).
+    siempre, ultima = Counter(), {}
     for evento in eventos:
         if evento.accion in SIEMPRE:
-            quien = evento.actor.email if evento.actor else "plataforma"
-            donde = f" en {evento.colegio}" if evento.colegio else ""
-            cuando = timezone.localtime(evento.fecha).strftime("%d-%m-%Y %H:%M")
-            resultado.append(f"{SIEMPRE[evento.accion].capitalize()}{donde} ({quien}, {cuando}).")
+            quien = evento.actor.email if evento.actor else (evento.ip or "plataforma")
+            clave = (evento.accion, quien, f" en {evento.colegio}" if evento.colegio else "")
+            siempre[clave] += 1
+            ultima[clave] = max(ultima.get(clave, evento.fecha), evento.fecha)
+    for (accion, quien, donde), n in siempre.items():
+        cuando = timezone.localtime(ultima[(accion, quien, donde)]).strftime("%d-%m-%Y %H:%M")
+        veces = "1 vez" if n == 1 else f"{n} veces"
+        resultado.append(f"{SIEMPRE[accion].capitalize()}{donde} ({quien}): {veces}, la última el {cuando}.")
     return resultado
 
 
