@@ -7,7 +7,7 @@ set -euo pipefail
 RAMA="${1:-v2-django}"
 REPO="https://github.com/gbiggios/talent-journey.git"
 APP=/opt/talent/app
-COMO_TALENT=(runuser -u talent -- env HOME=/opt/talent UV_CACHE_DIR=/opt/talent/.cache/uv UV_PYTHON_INSTALL_DIR=/opt/talent/.python)
+COMO_TALENT=(runuser -u talent -- env PATH=/usr/local/bin:/usr/bin:/bin HOME=/opt/talent UV_CACHE_DIR=/opt/talent/.cache/uv UV_PYTHON_INSTALL_DIR=/opt/talent/.python)
 
 echo "== Código ($RAMA)"
 if [ ! -d "$APP/.git" ]; then
@@ -16,10 +16,10 @@ else
   "${COMO_TALENT[@]}" git -C "$APP" fetch --quiet origin "$RAMA"
   "${COMO_TALENT[@]}" git -C "$APP" reset --quiet --hard "origin/$RAMA"
 fi
-echo "Versión: $(git -C "$APP" log --oneline -1)"
+echo "Versión: $("${COMO_TALENT[@]}" git -C "$APP" log --oneline -1)"
 
 echo "== Dependencias exactas (uv.lock, sin las de desarrollo)"
-(cd "$APP" && "${COMO_TALENT[@]}" uv sync --quiet --frozen --no-dev --managed-python)
+(cd "$APP" && "${COMO_TALENT[@]}" /usr/local/bin/uv sync --quiet --frozen --no-dev --managed-python)
 
 echo "== Migraciones, estáticos y revisión de producción"
 manage() { (cd "$APP" && "${COMO_TALENT[@]}" bash -c "set -a; . /etc/talent/talent.env; set +a; .venv/bin/python manage.py $*"); }

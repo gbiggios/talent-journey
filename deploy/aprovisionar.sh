@@ -76,7 +76,7 @@ POSTGRES_PORT=5432
 EMAIL_HOST=127.0.0.1
 EMAIL_PORT=1025
 EMAIL_USE_TLS=0
-DEFAULT_FROM_EMAIL=Talent Journey <no-responder@talent-piloto.local>
+DEFAULT_FROM_EMAIL="Talent Journey <no-responder@talent-piloto.local>"
 ADMINS=operador@ejemplo.cl
 LOG_LEVEL=INFO
 DEMO_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=')
