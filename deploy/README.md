@@ -47,7 +47,7 @@ Instala nginx, PostgreSQL 17 (UTF-8, solo `localhost`), uv, age, Mailpit y nftab
 - `respaldo.key` (llave privada de los respaldos);
 - `llaves-app.env` (copia de `CIFRADO_LLAVES`, `INDICE_CIEGO_LLAVE` y demás).
 
-Cópialas al equipo del operador (y a un gestor de contraseñas) y bórralas del servidor:
+Cópialas al equipo del operador (y una segunda copia en otro medio que no sea el servidor) y bórralas de él:
 
 ```bash
 for f in ca.key ca.crt respaldo.key llaves-app.env; do pct pull 117 /root/entregar/$f ./$f; done

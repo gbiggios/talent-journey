@@ -52,7 +52,8 @@ Nada obligatorio: es un proyecto de portafolio. Si algún día hubiera un piloto
   desde los RUT); perder **todas** las llaves de `CIFRADO_LLAVES` sí: guardarlas fuera del servidor (spec 010).
 - **Piloto (ensayo):**
   - **dónde:** CT 117 `talent-piloto` en 10.51.79.16, solo por Tailscale;
-  - **llaves** fuera del servidor en `build/piloto/llaves/` del PC: pasarlas a un gestor de contraseñas;
+  - **llaves** fuera del servidor, en `build/piloto/llaves/` del PC (ignorada por git); conviene una copia en un
+    pendrive, nunca en el mini PC;
   - **certificado** de una CA propia; vence en 397 días;
   - **IP compartida:** la auditoría ve la IP del router de Tailscale.
 - **Nómina al reinscribir:** reinscribir a alguien reemplaza su fecha de alta, así que no aparece en clases de su
