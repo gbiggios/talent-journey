@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
@@ -14,6 +15,8 @@ class Colegio(models.Model):
     class Estado(models.TextChoices):
         ACTIVO = "activo", "Activo"
         SUSPENDIDO = "suspendido", "Suspendido"
+        # Datos eliminados al terminar el contrato; la fila queda: la auditoría la referencia (spec 008).
+        ELIMINADO = "eliminado", "Eliminado"
 
     class Plan(models.TextChoices):
         PILOTO = "piloto", "Piloto"
@@ -25,7 +28,12 @@ class Colegio(models.Model):
     # Se guardan desde ya para no cambiar el modelo cuando llegue el cobro (D15); se aplican en la spec 009.
     limite_estudiantes = models.PositiveIntegerField(default=1000)
     limite_talleres = models.PositiveIntegerField(default=50)
+    # Años que se guardan los datos de un año escolar cerrado (plan §7; spec 008, R5).
+    retencion_anios = models.PositiveSmallIntegerField(
+        "retención (años)", default=2, validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
     fecha_alta = models.DateTimeField(auto_now_add=True)
+    eliminado_en = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "colegio"

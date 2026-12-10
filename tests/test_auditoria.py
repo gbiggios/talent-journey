@@ -105,3 +105,7 @@ def test_los_cambios_del_operador_quedan_auditados(otro_cliente, operador):
     evento = Evento.objects.get(accion=Evento.Accion.PLATAFORMA_COLEGIO_CAMBIADO)
     assert evento.actor == operador and evento.colegio == colegio
     assert evento.detalle["campos"] == ["estado"]
+    datos["estado"] = Colegio.Estado.ELIMINADO  # solo el comando eliminar_colegio (spec 008)
+    assert otro_cliente.enviar(url, datos).status_code == 200
+    colegio.refresh_from_db()
+    assert colegio.estado == Colegio.Estado.SUSPENDIDO

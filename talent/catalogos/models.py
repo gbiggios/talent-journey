@@ -88,6 +88,11 @@ def indice_rut(colegio_id, rut_normalizado):
 class Estudiante(ColegioModel):
     """Estudiante (NNA). Solo los datos indispensables (plan §3); RUT y correo cifrados (plan §7)."""
 
+    class MotivoBloqueo(models.TextChoices):
+        SOLICITUD = "solicitud", "Solicitud del titular o su apoderado"
+        VERIFICACION = "verificacion", "Datos en verificación"
+        OTRO = "otro", "Otro"
+
     nombres = models.CharField(max_length=80)
     apellidos = models.CharField(max_length=80)
     curso = models.CharField(max_length=30)
@@ -96,6 +101,14 @@ class Estudiante(ColegioModel):
     rut_indice = models.CharField(max_length=64, null=True, blank=True, editable=False, db_index=True)  # noqa: DJ001
     correo = CampoCifrado("correo institucional", null=True, blank=True)
     activo = models.BooleanField(default=True)
+    # Bloqueo: se suspende el tratamiento mientras se resuelve una solicitud (Ley 21.719; spec 008, R3).
+    bloqueado = models.BooleanField(default=False)
+    bloqueo_motivo = models.CharField(
+        "motivo del bloqueo", max_length=20, choices=MotivoBloqueo.choices, blank=True
+    )
+    bloqueado_en = models.DateTimeField(null=True, blank=True)
+    # Supresión por anonimización, irreversible (spec 008, R2).
+    anonimizado_en = models.DateTimeField(null=True, blank=True)
 
     class Meta(ColegioModel.Meta):
         verbose_name = "estudiante"
@@ -106,7 +119,16 @@ class Estudiante(ColegioModel):
                 fields=["colegio", "rut_indice"],
                 condition=Q(rut_indice__isnull=False),
                 name="rut_unico_por_colegio",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(bloqueado=True, bloqueo_motivo__gt="") | Q(bloqueado=False, bloqueo_motivo=""),
+                name="estudiante_motivo_solo_si_bloqueado",
+            ),
+            models.CheckConstraint(
+                condition=Q(anonimizado_en__isnull=True)
+                | Q(rut__isnull=True, correo__isnull=True, bloqueado=False, activo=False),
+                name="estudiante_anonimizado_sin_datos",
+            ),
         ]
 
     def __str__(self):
@@ -125,6 +147,10 @@ class Estudiante(ColegioModel):
     @property
     def nombre_completo(self):
         return f"{self.nombres} {self.apellidos}"
+
+    @property
+    def anonimizado(self):
+        return self.anonimizado_en is not None
 
 
 class Taller(ColegioModel):

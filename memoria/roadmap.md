@@ -21,9 +21,9 @@ explícitamente) la anterior.
 | 004 | **Clases y asistencia** | Generar clases según el horario, crear/editar/suspender/reactivar, pasar lista (docente y admin) sobre la nómina vigente, motivo de inasistencia por categoría, % que excluye suspendidas y futuras | A-01, A-03, A-07, A-16, A-40…A-45, F-10 | ✅ 2026-12-04 |
 | 005 | **Planificación y bitácora** | Planificación por año y mes elegible, estados de catálogo, revisión del admin, bitácora con avisos de privacidad | A-04…A-06, A-46, F-09 | ✅ 2026-12-04 |
 | 006 | **Reportes y exportes** | Informe por taller/mes/periodo, asistencia por alumno, alertas de baja asistencia, exportes seguros y auditados | A-47, F-01, F-02 | ✅ 2026-12-09 |
-| 007 | **Carga masiva e importación desde v1** | Excel tolerante con resumen, plantilla servida por la app, importador de una BD v1 a un colegio | A-13, F-04 | ✅ 2026-12-10 |
-| 008 | **Derechos de titulares y ciclo de vida** | Exportar/rectificar/bloquear/anonimizar un estudiante, retención configurable, baja de colegio con exporte y eliminación | — | ⏳ siguiente |
-| 009 | **Plataforma** | Alta de colegio con aceptación del contrato, panel de superadmin, modo soporte auditado, planes y límites, panel del colegio con indicadores, búsqueda y paginación | A-52, F-03, F-06, F-07, F-08 | planificada |
+| 007 | **Carga masiva e importación desde v1** | Excel tolerante con resumen, plantilla servida por la app, importador de una BD v1 a un colegio | A-13, F-04 | ✅ 2026-12-09 |
+| 008 | **Derechos de titulares y ciclo de vida** | Exportar/rectificar/bloquear/anonimizar un estudiante, retención configurable, baja de colegio con exporte y eliminación | — | ✅ 2026-12-09 |
+| 009 | **Plataforma** | Alta de colegio con aceptación del contrato, panel de superadmin, modo soporte auditado, planes y límites, panel del colegio con indicadores, búsqueda y paginación | A-52, F-03, F-06, F-07, F-08 | ⏳ siguiente |
 | 010 | **Despliegue del piloto** | Servidor endurecido, TLS, RLS en Postgres, respaldos cifrados con prueba de restauración, monitoreo, escaneo ZAP, simulacro de incidente, documentos legales | A-63 | planificada |
 
 Los hallazgos de la v1 que no aparecen (A-08, A-09, A-50, A-51, A-54, A-65) son de código que no pasa a la v2; su

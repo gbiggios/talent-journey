@@ -100,6 +100,7 @@ def detalle(request, pk):
             "filas": filas,
             "anios": _unicos(anios),
             "umbral": UMBRAL,
+            "motivos_bloqueo": Estudiante.MotivoBloqueo.choices,
             "rut": rut_util.formatear(estudiante.rut) if estudiante.rut else "",
         },
     )
@@ -109,6 +110,9 @@ def detalle(request, pk):
 @require_http_methods(["GET", "POST"])
 def editar(request, pk):
     estudiante = obtener_del_colegio_o_404(request, Estudiante, pk)
+    if estudiante.anonimizado:
+        messages.error(request, "Este estudiante fue anonimizado: no tiene datos que editar.")
+        return redirect("estudiantes:detalle", pk=estudiante.pk)
     if request.method == "POST":
         form = EstudianteForm(request.POST)
     else:
@@ -132,6 +136,9 @@ def editar(request, pk):
 
 def _estado(request, pk, activo):
     estudiante = obtener_del_colegio_o_404(request, Estudiante, pk)
+    if estudiante.anonimizado:
+        messages.error(request, "Este estudiante fue anonimizado: no se puede reactivar.")
+        return redirect("estudiantes:detalle", pk=estudiante.pk)
     servicio.cambiar_estado(request, estudiante, activo)
     messages.success(
         request, f"{estudiante}: {'reactivada/o' if activo else 'desactivada/o (su historial se conserva)'}."

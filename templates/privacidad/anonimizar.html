@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Anonimizar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Anonimizar a {{ estudiante.nombre_completo }}</h1>
+<p class="text-body-secondary">{{ estudiante.curso }}</p>
+<div class="alert alert-danger">
+  <strong>Esto no se puede deshacer.</strong> Se borran su nombre, RUT, correo, curso y las notas de sus inasistencias, y se dan de baja sus inscripciones activas. Quedan solo los conteos de asistencia, sin identidad, para que los porcentajes de los talleres no cambien.
+</div>
+{% if menciones %}
+<div class="alert alert-warning" data-prueba="menciones">
+  <p class="mb-2">Estos registros de sus talleres lo mencionan por nombre y <strong>no se cambian solos</strong>: revísalos y edítalos si corresponde.</p>
+  <ul class="mb-0">
+    {% for tipo, registro in menciones %}
+      {% if tipo == "bitacora" %}<li>Bitácora de {{ registro.clase.taller.nombre }}, clase del {{ registro.clase.fecha|date:"d-m-Y" }} · <a href="{% url 'clases:asistencia' registro.clase_id %}">abrir</a></li>
+      {% else %}<li>Planificación de {{ registro.taller.nombre }}, {{ registro.get_mes_display|lower }} · <a href="{% url 'planificaciones:detalle' registro.pk %}">abrir</a></li>{% endif %}
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<p class="text-body-secondary">Ninguna bitácora ni planificación de sus talleres lo menciona por nombre.</p>
+{% endif %}
+<form method="post" class="border rounded p-3 col-lg-6">
+  {% csrf_token %}
+  {% if error %}<div class="alert alert-warning py-2">{{ error }}</div>{% endif %}
+  <label class="form-label" for="id_confirmacion">Para confirmar, escribe <strong>{{ confirmacion }}</strong></label>
+  <input type="text" name="confirmacion" id="id_confirmacion" class="form-control mb-3" autocomplete="off" required>
+  <button type="submit" class="btn btn-danger">Anonimizar</button>
+  <a class="btn btn-link" href="{% url 'estudiantes:detalle' estudiante.pk %}">Cancelar</a>
+</form>
+{% endblock %}

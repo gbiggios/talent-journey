@@ -17,7 +17,7 @@
   <tbody>
   {% for e in pagina %}
     <tr><td><a href="{% url 'estudiantes:detalle' e.pk %}">{{ e.apellidos }}</a></td><td>{{ e.nombres }}</td><td>{{ e.curso }}</td>
-      <td>{% if e.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td></tr>
+      <td>{% if e.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}{% if e.bloqueado %} <span class="badge text-bg-warning">Bloqueado</span>{% endif %}</td></tr>
   {% empty %}
     <tr><td colspan="4" class="text-body-secondary">No hay estudiantes que coincidan.</td></tr>
   {% endfor %}

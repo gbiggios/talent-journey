@@ -2,7 +2,55 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
-## 2026-12-10 — Spec 007 (v2): Carga masiva e importación desde la v1 ✅
+## 2026-12-09 — Spec 008 (v2): Derechos de los titulares y ciclo de vida ✅
+
+Spec: [`specs/008-derechos-ciclo-vida/`](../specs/008-derechos-ciclo-vida/spec.md). Aplica el §7 (retención y fin
+del contrato) y el §9.6 (derechos) del plan de seguridad.
+
+**Hecho**
+- **Derechos sobre un estudiante** (ficha → "Derechos del titular"):
+  - descargar sus datos en Excel o JSON (acceso y portabilidad);
+  - bloquear con motivo y desbloquear (D53);
+  - anonimizar con confirmación escrita y la lista de textos que lo nombran (D52);
+  - la corrección sigue siendo "Editar".
+- **Privacidad** (tarjeta en el panel de la administradora): retención de 1 a 10 años con vista previa (D54) y
+  exporte completo con contraseña (D55).
+- **Comandos del operador**, en prueba salvo `--aplicar`:
+  - `aplicar_retencion`;
+  - `eliminar_colegio`, con constancia (D56);
+  - `rotar_llaves` (D57).
+- El panel de plataforma ya no permite marcar un colegio como eliminado ni editar su retención.
+- El panel del docente enlaza a "Mis talleres"; antes decía "muy pronto" desde la spec 001.
+
+**Verificado**
+- **427 pruebas** pytest (28 nuevas), con lectura cruda de la base para la anonimización, la eliminación y la
+  rotación. La matriz de aislamiento suma 4 rutas.
+- **Mutación:** las 13 mutaciones fallan al menos una prueba:
+  - nómina, reportes o carga que ignoran el bloqueo;
+  - anonimizar sin borrar notas o curso;
+  - menciones sin planificaciones;
+  - exporte sin contraseña;
+  - retención sobre años abiertos o que anonimiza a quien sigue vigente;
+  - eliminar un colegio activo, vaciar al operador o dejar los intentos de axes;
+  - rotar sin recalcular el índice.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 19 de 19 checks y 0 violaciones de CSP en la primera corrida:
+  - descarga en Excel y JSON;
+  - bloqueo: fuera del informe, de los inscritos y de la lista del docente; vuelve al desbloquear;
+  - anonimización con confirmación mal y bien escrita, con el % de Robótica igual (89 %);
+  - retención cambiada; exporte con clave incorrecta rechazado y correcto descargado (24 estudiantes, 1.297
+    asistencias).
+- **Comandos sobre la base de desarrollo:**
+  - `aplicar_retencion` en prueba: sin años vencidos;
+  - `rotar_llaves --aplicar`: 9 estudiantes, 145 notas, 262 bitácoras y 2 secretos MFA, todo legible después;
+  - `eliminar_colegio` del colegio importado (spec 007), después de su exporte completo: 1.297 asistencias, 24
+    estudiantes y 4 cuentas, con la constancia en `build/privacidad/`; Los Aromos intacto.
+- Capturas `43`–`46` en `build/capturas/`.
+
+**Pendiente**
+- Programar `aplicar_retencion` a diario y custodiar las llaves fuera del servidor (spec 010).
+
+## 2026-12-09 — Spec 007 (v2): Carga masiva e importación desde la v1 ✅
 
 Spec: [`specs/007-carga-importacion/`](../specs/007-carga-importacion/spec.md). Aplica el §6 (archivos) y el §8
 (auditoría) del plan de seguridad.

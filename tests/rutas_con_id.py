@@ -98,6 +98,11 @@ RUTAS_CON_ID = {
     # Spec 006
     "reportes:taller": (taller_completo, ["GET"]),
     "reportes:exportar_taller": (taller_completo, ["GET"]),
+    # Spec 008
+    "privacidad:datos": (crear_estudiante, ["GET"]),
+    "privacidad:bloquear": (crear_estudiante, ["POST"]),
+    "privacidad:desbloquear": (crear_estudiante, ["POST"]),
+    "privacidad:anonimizar": (crear_estudiante, ["GET", "POST"]),
 }
 
 # Apps cuyos modelos son datos de un colegio: todos deben heredar ColegioModel.

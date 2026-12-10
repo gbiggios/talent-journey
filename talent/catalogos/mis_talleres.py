@@ -46,7 +46,7 @@ def detalle(request, pk):
         raise Http404
     # Solo nombre y curso: el docente no necesita RUT ni correo (minimización, plan §3).
     inscritos = (
-        taller.inscripciones.filter(activa=True, estudiante__activo=True)
+        taller.inscripciones.filter(activa=True, estudiante__activo=True, estudiante__bloqueado=False)
         .order_by("estudiante__apellidos", "estudiante__nombres")
         .values("estudiante__nombres", "estudiante__apellidos", "estudiante__curso")
     )

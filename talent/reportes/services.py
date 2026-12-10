@@ -101,6 +101,7 @@ def _asistencias(periodo, talleres):
     return Asistencia.objects.filter(
         clase__taller__in=talleres,
         clase__suspendida=False,
+        estudiante__bloqueado=False,  # mientras está bloqueado no se trata (spec 008)
         clase__fecha__range=(periodo.desde, periodo.hasta),
     )
 

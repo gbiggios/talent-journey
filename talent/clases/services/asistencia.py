@@ -27,9 +27,10 @@ def nomina(clase):
         .values("estudiante_id")
     )
     registrados = Asistencia.objects.filter(clase=clase).values("estudiante_id")
-    return Estudiante.objects.filter(Q(pk__in=vigentes, activo=True) | Q(pk__in=registrados)).order_by(
-        "apellidos", "nombres"
-    )
+    # Un bloqueado no se trata, ni siquiera para corregir lo ya registrado (spec 008).
+    return Estudiante.objects.filter(
+        Q(pk__in=vigentes, activo=True) | Q(pk__in=registrados), bloqueado=False
+    ).order_by("apellidos", "nombres")
 
 
 def validar_registrable(clase):

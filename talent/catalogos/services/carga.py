@@ -205,6 +205,9 @@ def _planear(filas):
 
 def _comparar(fila, estudiante):
     fila.estudiante = str(estudiante.pk)
+    if estudiante.bloqueado:
+        fila.accion, fila.motivo = OMITIR, "El estudiante tiene sus datos bloqueados."
+        return
     nuevos = {"nombres": fila.nombres, "apellidos": fila.apellidos, "curso": fila.curso, "rut": fila.rut}
     if fila.correo:  # una celda vacía no borra el correo registrado
         nuevos["correo"] = fila.correo

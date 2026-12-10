@@ -31,6 +31,18 @@ class ColegioAdmin(RegistraCambiosPlataforma, admin.ModelAdmin):
     search_fields = ("nombre",)
     inlines = [MembresiaInline]
     change_form_template = "admin/colegios/colegio/change_form.html"
+    # La retención la decide el colegio (responsable) y "eliminado" lo deja solo el comando eliminar_colegio.
+    readonly_fields = ("retencion_anios", "eliminado_en")
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj is not None and obj.estado == Colegio.Estado.ELIMINADO:
+            return [f.name for f in Colegio._meta.fields]
+        return self.readonly_fields
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "estado":
+            kwargs["choices"] = [c for c in Colegio.Estado.choices if c[0] != Colegio.Estado.ELIMINADO]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
     def get_urls(self):
         propias = [

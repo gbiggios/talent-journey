@@ -93,6 +93,15 @@ class Evento(models.Model):
         EXPORTE_DESCARGADO = "exporte_descargado", "Exporte descargado"
         ESTUDIANTES_IMPORTADOS = "estudiantes_importados", "Estudiantes cargados desde Excel"
         IMPORTACION_V1 = "importacion_v1", "Importación desde la v1"
+        DATOS_TITULAR_EXPORTADOS = "datos_titular_exportados", "Datos de un titular descargados"
+        ESTUDIANTE_BLOQUEADO = "estudiante_bloqueado", "Estudiante bloqueado"
+        ESTUDIANTE_DESBLOQUEADO = "estudiante_desbloqueado", "Estudiante desbloqueado"
+        ESTUDIANTE_ANONIMIZADO = "estudiante_anonimizado", "Estudiante anonimizado"
+        RETENCION_CAMBIADA = "retencion_cambiada", "Retención cambiada"
+        RETENCION_APLICADA = "retencion_aplicada", "Retención aplicada"
+        EXPORTE_COMPLETO = "exporte_completo", "Exporte completo del colegio"
+        COLEGIO_ELIMINADO = "colegio_eliminado", "Datos del colegio eliminados"
+        LLAVES_ROTADAS = "llaves_rotadas", "Llaves de cifrado rotadas"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"

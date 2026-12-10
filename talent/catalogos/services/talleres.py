@@ -205,7 +205,7 @@ def copiar_talleres(request, origen, destino):
 def candidatos(taller, texto=""):
     """Hasta 10 estudiantes activos no inscritos (activamente) en el taller."""
     inscritos = taller.inscripciones.filter(activa=True).values("estudiante_id")
-    return buscar(texto).exclude(pk__in=inscritos)[:10]
+    return buscar(texto).exclude(pk__in=inscritos).exclude(bloqueado=True)[:10]
 
 
 def _choque_estudiante(taller, estudiante):
@@ -229,6 +229,8 @@ def inscribir(request, taller, estudiante):
         raise Rechazo("El taller está desactivado.")
     if not estudiante.activo:
         raise Rechazo("La persona está desactivada.")
+    if estudiante.bloqueado:
+        raise Rechazo(f"{estudiante} tiene sus datos bloqueados: no se puede inscribir mientras tanto.")
     existente = Inscripcion.objects.filter(taller=taller, estudiante=estudiante).first()
     if existente and existente.activa:
         raise Rechazo(f"{estudiante} ya está inscrita/o en este taller.")

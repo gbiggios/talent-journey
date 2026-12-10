@@ -20,6 +20,13 @@
   taller, o un RUT (D38).
 - **Carga masiva** (v2): alta o actualización de estudiantes desde una planilla `.xlsx`, en dos pasos (revisar y
   confirmar), con plantilla servida por la app (D47, D48).
+- **Bloqueo** (Ley 21.719): suspensión temporal del tratamiento de los datos de un estudiante mientras se resuelve
+  una solicitud; sale de la nómina, inscripciones, cargas, reportes y vistas del docente (D53).
+- **Anonimización**: supresión irreversible de la identidad de un estudiante; quedan solo conteos sin identidad
+  (D52). Es como la v2 atiende el derecho de supresión y la retención.
+- **Retención**: años que se guardan los datos de un año escolar cerrado (2 por defecto, 1 a 10 por colegio, D54).
+- **Exporte completo**: ZIP con todos los datos del colegio, con contraseña; es la devolución al terminar el
+  contrato (D55).
 - **Importación v1**: traspaso de una base SQLite de la v1 a un colegio y año de la v2 con el comando
   `importar_v1`, en prueba salvo `--aplicar` (D50, D51).
 - **Informe general**: % de asistencia por taller y mes del año escolar. En la v2 (spec 006) es el informe por

@@ -14,11 +14,22 @@
         </div>
       </a>
     </div>
+    <div class="col-sm-6 col-lg-4">
+      <a class="card h-100 text-decoration-none" href="{% url 'privacidad:inicio' %}">
+        <div class="card-body">
+          <h2 class="h5 card-title">Privacidad</h2>
+          <p class="card-text text-body-secondary">Retención de los datos y exporte completo del colegio.</p>
+        </div>
+      </a>
+    </div>
   {% else %}
-    <div class="col-md-8">
-      <div class="alert alert-info" role="status">
-        Tus talleres, clases y asistencia estarán disponibles aquí muy pronto.
-      </div>
+    <div class="col-sm-6 col-lg-4">
+      <a class="card h-100 text-decoration-none" href="{% url 'mis_talleres:lista' %}">
+        <div class="card-body">
+          <h2 class="h5 card-title">Mis talleres</h2>
+          <p class="card-text text-body-secondary">Tus talleres, sus clases y la asistencia.</p>
+        </div>
+      </a>
     </div>
   {% endif %}
 </div>

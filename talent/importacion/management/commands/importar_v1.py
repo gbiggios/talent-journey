@@ -1,11 +1,10 @@
 """Importa una base SQLite de la v1 a un colegio y año escolar (spec 007, US3). Sin --aplicar, solo prueba."""
 
-import uuid
 from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
 
-from talent.colegios.models import Colegio
+from talent.colegios.comandos import colegio_de
 from talent.importacion import v1
 
 ETIQUETAS = [
@@ -52,7 +51,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, ruta, colegio, anio, inicio, termino, aplicar, **opciones):
-        destino = self._colegio(colegio)
+        destino = colegio_de(colegio)
         inicio = _fecha(inicio) if inicio else date(anio, 3, 1)
         termino = _fecha(termino) if termino else date(anio, 12, 15)
         if inicio >= termino:
@@ -75,13 +74,3 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Importación aplicada."))
         else:
             self.stdout.write("Prueba: no se guardó nada. Repite con --aplicar para importar.")
-
-    def _colegio(self, texto):
-        try:
-            consulta = Colegio.objects.filter(pk=uuid.UUID(texto))
-        except ValueError:
-            consulta = Colegio.objects.filter(nombre=texto)
-        destino = consulta.first()
-        if destino is None:
-            raise CommandError(f"No existe el colegio «{texto}».")
-        return destino

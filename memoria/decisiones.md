@@ -159,7 +159,7 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   (CT 111), por donde pasa el tráfico de la PC a la LAN. *Motivo:* Docker Desktop necesita SVM, apagado en la
   BIOS tras el cambio de procesador; CI sigue con su propio Postgres.
 
-## Spec 007 (2026-12-10)
+## Spec 007 (2026-12-09)
 
 - **D47 — Carga en dos pasos sin guardar nada en el servidor.** La revisión manda de vuelta las filas aplicables
   en un token Fernet (llaves de `CIFRADO_LLAVES`) atado al propósito, al colegio y al usuario, que vence a los 30
@@ -181,4 +181,28 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   estudiante. Justificación → motivo por palabras clave y el texto en la nota cifrada. Planificaciones en borrador
   (la v1 no tenía revisión, D37). Bitácoras cifradas, contando las que nombran a un inscrito para revisarlas.
   *Motivo:* lo que no se puede traer limpio se informa, no se inventa.
+
+## Spec 008 (2026-12-09)
+
+- **D52 — Suprimir es anonimizar.** Nombre "Estudiante anonimizado", sin RUT, índice, correo, curso ni notas,
+  inactivo e inscripciones dadas de baja; se conservan presente/ausente y el motivo de catálogo. Irreversible, con
+  confirmación escrita (ANONIMIZAR) y la lista de bitácoras y planificaciones que lo nombran para revisarlas a mano.
+  *Motivo:* borrar la fila cambiaría los porcentajes ya informados y dejaría la auditoría apuntando a nada.
+- **D53 — Bloquear suspende el tratamiento, no la corrección.** El bloqueado sale de la nómina, las inscripciones,
+  las cargas, los reportes y exportes y las vistas del docente; la administradora puede corregirlo y descargar sus
+  datos. *Motivo:* el bloqueo existe mientras se resuelve una solicitud, que muchas veces es una corrección.
+- **D54 — Retención por colegio (1–10 años, 2 por defecto) solo sobre años cerrados:** al vencer se borran
+  bitácoras, planificaciones y notas, y se anonimiza a quien solo participó en años vencidos. Comando diario en
+  prueba salvo `--aplicar`. *Motivo:* plan §7; un año abierto antiguo es un error de gestión que no debe costar datos.
+- **D55 — Exporte completo con contraseña:** ZIP en memoria con un JSON por entidad (RUT, correos y notas
+  descifrados), la auditoría del colegio y un LÉEME; cada intento auditado. *Motivo:* es la devolución al
+  responsable y la acción más sensible de la app: pide un paso adicional.
+- **D56 — Eliminar un colegio deja una lápida.** Comando del operador que exige el colegio suspendido, el nombre
+  exacto y un exporte completo previo (o `--sin-exporte`). Borra todos sus datos y membresías, vacía las cuentas
+  que solo eran suyas (y sus intentos de login en django-axes), deja el colegio "eliminado" y emite la constancia.
+  El panel de plataforma ya no ofrece "eliminado" ni edita la retención. *Motivo:* la auditoría es inmutable y
+  referencia al colegio y a las cuentas.
+- **D57 — Rotación de llaves reescribiendo los campos** (`rotar_llaves`): cifra con la primera llave de
+  `CIFRADO_LLAVES` y recalcula los índices ciegos. *Motivo:* plan §7 (rotación anual); deja resuelto el pendiente
+  de rotar `INDICE_CIEGO_LLAVE`.
 

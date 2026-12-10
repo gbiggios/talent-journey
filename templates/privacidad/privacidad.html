@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Privacidad{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Privacidad y ciclo de vida de los datos</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Retención</h2>
+    <p class="small text-body-secondary">Cuando un año escolar cerrado supera este plazo, se borran sus bitácoras, planificaciones y notas de inasistencia, y se anonimiza a los estudiantes que solo participaron en años vencidos. Los conteos de asistencia se conservan sin identidad.</p>
+    <form method="post" class="border rounded p-3 mb-3">
+      {% csrf_token %}
+      <label class="form-label" for="id_retencion_anios">{{ form.retencion_anios.label }}</label>
+      <div class="d-flex gap-2">
+        <input type="number" name="retencion_anios" id="id_retencion_anios" class="form-control w-auto" min="1" max="10" value="{{ form.retencion_anios.value }}" required>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+      {% for e in form.retencion_anios.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+    </form>
+    <div class="border rounded p-3" data-prueba="vista-previa">
+      <h3 class="h6">Qué vencería hoy ({{ ahora|date:"d-m-Y" }})</h3>
+      {% if previa.anios %}
+        <p class="mb-1">Años vencidos: {% for a in previa.anios %}{{ a }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+        <ul class="small mb-0">
+          <li>{{ previa.estudiantes }} estudiante{{ previa.estudiantes|pluralize }} se anonimizaría{{ previa.estudiantes|pluralize:"n" }}.</li>
+          <li>{{ previa.bitacoras }} bitácora{{ previa.bitacoras|pluralize }} y {{ previa.planificaciones }} planificaci{{ previa.planificaciones|pluralize:"ón,ones" }} se borrarían.</li>
+          <li>{{ previa.notas }} nota{{ previa.notas|pluralize }} de inasistencia se borrarían.</li>
+        </ul>
+      {% else %}
+        <p class="mb-0 text-body-secondary">Ningún año cerrado vence con la retención actual.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Exporte completo</h2>
+    <p class="small text-body-secondary">Todos los datos del colegio en un ZIP (un archivo JSON por tipo de dato y un LÉEME), incluidos los RUT, correos y notas. Sirve para respaldo propio y es lo que se entrega al terminar el contrato. Queda registrado.</p>
+    <form method="post" action="{% url 'privacidad:exporte' %}" class="border rounded p-3">
+      {% csrf_token %}
+      <label class="form-label" for="id_clave">Confirma con tu contraseña</label>
+      <input type="password" name="clave" id="id_clave" class="form-control mb-2" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-outline-primary">Descargar exporte completo</button>
+    </form>
+    <h2 class="h5 mt-4">Solicitudes de un estudiante</h2>
+    <p class="small text-body-secondary mb-0">Para descargar, corregir, bloquear o anonimizar los datos de un estudiante, abre su ficha en <a href="{% url 'estudiantes:lista' %}">Estudiantes</a> → «Derechos del titular».</p>
+  </div>
+</div>
+{% endblock %}

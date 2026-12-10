@@ -1,6 +1,6 @@
 # Implementation Plan: Derechos de los titulares y ciclo de vida
 
-**Branch**: `v2-django` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Branch**: `v2-django` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 

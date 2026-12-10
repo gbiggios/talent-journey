@@ -64,10 +64,21 @@ uv run python manage.py importar_v1 ruta/talent_journey.db --colegio "<uuid o no
 uv run python manage.py importar_v1 ruta/talent_journey.db --colegio "<uuid o nombre>" --anio 2024 --aplicar
 ```
 
+**Ciclo de vida** (operador; todos en prueba salvo `--aplicar`):
+
+```bash
+uv run python manage.py aplicar_retencion [--colegio "<uuid o nombre>"]
+uv run python manage.py rotar_llaves            # tras poner la llave nueva primera en CIFRADO_LLAVES
+uv run python manage.py eliminar_colegio "<nombre>" --confirmar "<nombre>" --constancia build/constancia.txt
+```
+
+Para eliminar, el colegio debe estar suspendido (panel de plataforma) y haber descargado su exporte completo
+("Privacidad").
+
 Para tener una base v1 de prueba: `git worktree add build/v1-flask v1-flask`, correr su `seed.py` (con
 `SECRET_KEY` en el entorno y sus dependencias vía `uv run --no-project --with ...`) y copiar
-`instance/talent_journey.db`. La base local de desarrollo ya tiene el "Colegio Importado (prueba v1)" con su
-administradora `admin.importado@ejemplo.cl` (misma `DEMO_PASSWORD`).
+`instance/talent_journey.db`. En la base local de desarrollo el "Colegio Importado (prueba v1)" quedó **eliminado**
+(se usó para probar la spec 008); para repetir la importación, crear otro colegio y otra administradora.
 
 ## Verificar (lo mismo que CI)
 

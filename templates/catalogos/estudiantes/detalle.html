@@ -4,7 +4,7 @@
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div>
     <h1 class="h3 mb-1">{{ estudiante.nombre_completo }}</h1>
-    <p class="text-body-secondary mb-0">{{ estudiante.curso }}{% if not estudiante.activo %} · <span class="badge text-bg-secondary">Inactivo</span>{% endif %}</p>
+    <p class="text-body-secondary mb-0">{{ estudiante.curso }}{% if not estudiante.activo %} · <span class="badge text-bg-secondary">Inactivo</span>{% endif %}{% if estudiante.bloqueado %} · <span class="badge text-bg-warning" data-prueba="bloqueado">Bloqueado: {{ estudiante.get_bloqueo_motivo_display|lower }}</span>{% endif %}</p>
   </div>
   <div>
     <a class="btn btn-sm btn-outline-primary" href="{% url 'estudiantes:editar' estudiante.pk %}">Editar</a>
@@ -33,5 +33,25 @@
   </tbody>
 </table>
 </div>
+<h2 class="h5 mt-4" id="derechos">Derechos del titular</h2>
+{% if estudiante.anonimizado %}
+  <div class="alert alert-secondary" data-prueba="anonimizado">Datos anonimizados el {{ estudiante.anonimizado_en|date:"d-m-Y" }}: solo quedan conteos de asistencia sin identidad.</div>
+{% else %}
+  <div class="border rounded p-3 mb-3">
+    <p class="small text-body-secondary mb-2">Para atender solicitudes de acceso, corrección, bloqueo o eliminación de los datos de este estudiante (Ley 21.719). Para corregir, usa «Editar».</p>
+    <div class="d-flex flex-wrap gap-2 align-items-start">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'privacidad:datos' estudiante.pk %}?formato=xlsx">Descargar sus datos (Excel)</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'privacidad:datos' estudiante.pk %}?formato=json">Descargar sus datos (JSON)</a>
+      {% if estudiante.bloqueado %}
+        <form method="post" action="{% url 'privacidad:desbloquear' estudiante.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">Desbloquear</button></form>
+      {% else %}
+        <form method="post" action="{% url 'privacidad:bloquear' estudiante.pk %}" class="d-flex gap-2">{% csrf_token %}
+          <select name="motivo" class="form-select form-select-sm" aria-label="Motivo del bloqueo">{% for valor, nombre in motivos_bloqueo %}<option value="{{ valor }}">{{ nombre }}</option>{% endfor %}</select>
+          <button type="submit" class="btn btn-sm btn-outline-warning text-nowrap">Bloquear</button></form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'privacidad:anonimizar' estudiante.pk %}">Anonimizar…</a>
+    </div>
+  </div>
+{% endif %}
 <a class="btn btn-link px-0" href="{% url 'estudiantes:lista' %}">← Volver a estudiantes</a>
 {% endblock %}

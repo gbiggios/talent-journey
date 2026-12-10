@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "talent.catalogos",
     "talent.clases",
     "talent.importacion",
+    "talent.privacidad",
 ]
 
 # Subidas (plan §6, spec 007 R3): todo archivo queda en memoria y nunca en disco; sobre el límite se descarta.
