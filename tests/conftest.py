@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from talent.catalogos.models import Sala
 from talent.colegios.contexto import en_colegio
+from talent.colegios.contrato import CONTRATO_VERSION
 from talent.colegios.models import Colegio, Membresia
 from talent.cuentas import mfa
 from talent.cuentas.models import DispositivoTOTP
@@ -88,12 +89,12 @@ def otro_cliente():
 
 @pytest.fixture
 def colegio_a(db):
-    return Colegio.objects.create(nombre="Colegio A")
+    return Colegio.objects.create(nombre="Colegio A", contrato_version=CONTRATO_VERSION)
 
 
 @pytest.fixture
 def colegio_b(db):
-    return Colegio.objects.create(nombre="Colegio B")
+    return Colegio.objects.create(nombre="Colegio B", contrato_version=CONTRATO_VERSION)
 
 
 @pytest.fixture

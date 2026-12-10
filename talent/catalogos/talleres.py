@@ -1,9 +1,12 @@
 """Talleres, horarios e inscripciones: vistas (spec 003, US3 y US4)."""
 
 import uuid
+from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -18,6 +21,7 @@ from .services.anios import AnioCerrado
 from .services.talleres import Rechazo
 
 ADMIN = Membresia.Rol.ADMIN_COLEGIO
+POR_PAGINA = 25
 
 
 class TallerForm(forms.Form):
@@ -61,13 +65,33 @@ def lista(request):
         if elegido:
             servicio_anios.fijar_anio_en_vista(request, elegido)
     anio = servicio_anios.anio_en_vista(request)
-    talleres = (
-        anio.talleres.select_related("sala", "docente__usuario").prefetch_related("bloques") if anio else []
-    )
+    texto, estado = request.GET.get("q", "").strip(), request.GET.get("estado", "todos")
+    talleres = Taller.objects.none()
+    if anio:
+        talleres = (
+            anio.talleres.select_related("sala", "docente__usuario")
+            .prefetch_related("bloques")
+            .annotate(inscritos=Count("inscripciones", filter=Q(inscripciones__activa=True)))
+            .order_by("-activo", "nombre")
+        )
+        if estado in ("activos", "inactivos"):
+            talleres = talleres.filter(activo=estado == "activos")
+        for palabra in texto.split():
+            talleres = talleres.filter(
+                Q(nombre__icontains=palabra) | Q(docente__usuario__nombre__icontains=palabra)
+            )
+    filtros = {k: v for k, v in (("q", texto), ("estado", estado)) if v}
     return render(
         request,
         "catalogos/talleres/lista.html",
-        {"anio": anio, "anios": AnioEscolar.objects.all(), "talleres": talleres},
+        {
+            "anio": anio,
+            "anios": AnioEscolar.objects.all(),
+            "pagina": Paginator(talleres, POR_PAGINA).get_page(request.GET.get("page")),
+            "q": texto,
+            "estado": estado,
+            "filtros": urlencode(filtros),
+        },
     )
 
 

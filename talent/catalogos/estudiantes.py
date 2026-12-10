@@ -10,10 +10,11 @@ from django.views.decorators.http import require_http_methods, require_POST
 from talent.colegios.models import Membresia
 from talent.colegios.permisos import obtener_del_colegio_o_404, requiere_rol
 from talent.core import rut as rut_util
-from talent.reportes.services import UMBRAL, asistencia_estudiante
+from talent.reportes.services import asistencia_estudiante
 
 from .models import Estudiante
 from .services import estudiantes as servicio
+from .services.limites import LimitePlan
 
 ADMIN = Membresia.Rol.ADMIN_COLEGIO
 POR_PAGINA = 50
@@ -66,6 +67,8 @@ def nuevo(request):
             estudiante = servicio.crear(request, form.cleaned_data)
         except servicio.RutDuplicado:
             form.add_error("rut", "Ya hay un estudiante con ese RUT en tu colegio.")
+        except LimitePlan as error:
+            form.add_error(None, str(error))
         else:
             messages.success(request, f"{estudiante} quedó registrada/o.")
             return redirect("estudiantes:lista")
@@ -87,7 +90,7 @@ def detalle(request, pk):
     inscripciones = estudiante.inscripciones.select_related("taller", "taller__anio").order_by(
         "-taller__anio__anio", "taller__nombre"
     )
-    por_taller, por_anio = asistencia_estudiante(estudiante)
+    por_taller, por_anio = asistencia_estudiante(estudiante, request.colegio.umbral_alerta)
     filas = [(i, por_taller.get(i.taller_id)) for i in inscripciones]
     anios = [
         (i.taller.anio, por_anio[i.taller.anio_id]) for i in inscripciones if i.taller.anio_id in por_anio
@@ -99,7 +102,7 @@ def detalle(request, pk):
             "estudiante": estudiante,
             "filas": filas,
             "anios": _unicos(anios),
-            "umbral": UMBRAL,
+            "umbral": request.colegio.umbral_alerta,
             "motivos_bloqueo": Estudiante.MotivoBloqueo.choices,
             "rut": rut_util.formatear(estudiante.rut) if estudiante.rut else "",
         },
@@ -139,7 +142,11 @@ def _estado(request, pk, activo):
     if estudiante.anonimizado:
         messages.error(request, "Este estudiante fue anonimizado: no se puede reactivar.")
         return redirect("estudiantes:detalle", pk=estudiante.pk)
-    servicio.cambiar_estado(request, estudiante, activo)
+    try:
+        servicio.cambiar_estado(request, estudiante, activo)
+    except LimitePlan as error:
+        messages.error(request, str(error))
+        return redirect("estudiantes:detalle", pk=estudiante.pk)
     messages.success(
         request, f"{estudiante}: {'reactivada/o' if activo else 'desactivada/o (su historial se conserva)'}."
     )

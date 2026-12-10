@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Contrato{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Contrato de encargo de tratamiento de datos</h1>
+<p class="text-body-secondary">{{ colegio_activo.nombre }} · versión {{ version }}</p>
+{% if vigente %}
+  <div class="alert alert-success">Aceptado el {{ colegio_activo.contrato_aceptado_en|date:"d-m-Y H:i" }} por {{ colegio_activo.contrato_aceptado_por.nombre }}.</div>
+{% elif not puede_aceptar %}
+  <div class="alert alert-warning" data-prueba="contrato-pendiente">Tu colegio todavía no habilita la plataforma: falta que su administración acepte este contrato. Vuelve a entrar cuando lo haya hecho.</div>
+{% else %}
+  <div class="alert alert-info">Antes de usar la plataforma, el colegio debe aceptar este contrato. Léelo y acéptalo en nombre del colegio.</div>
+{% endif %}
+<div class="border rounded p-3 mb-3 bg-body-tertiary">{% include "legal/contrato_encargo.html" %}</div>
+{% if puede_aceptar and not vigente %}
+<form method="post" class="border rounded p-3 col-lg-8">
+  {% csrf_token %}
+  {% if error %}<div class="alert alert-warning py-2">{{ error }}</div>{% endif %}
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="acepto" id="id_acepto">
+    <label class="form-check-label" for="id_acepto">Leí el contrato y lo acepto en nombre de {{ colegio_activo.nombre }}, como persona administradora autorizada.</label>
+  </div>
+  <button type="submit" class="btn btn-primary">Aceptar el contrato</button>
+</form>
+{% endif %}
+{% endblock %}

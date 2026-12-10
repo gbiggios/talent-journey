@@ -29,8 +29,12 @@ los estados, bitácoras en una de cada tres clases con asistencia y dos estudian
 (para las alertas de la spec 006). Es idempotente: si el colegio ya tiene años no toca
 sus catálogos, y si ya tiene clases no toca su calendario.
 
-**Operador de plataforma:** se crea a mano con
-`uv run python manage.py createsuperuser`. Entra en `http://127.0.0.1:8000/<ADMIN_URL>/`.
+**Operador de plataforma:** se crea a mano con `uv run python manage.py createsuperuser` (en la base de
+desarrollo ya existe `operador@ejemplo.cl` con la `DEMO_PASSWORD`). Entra por `http://127.0.0.1:8000/<ADMIN_URL>/`,
+no por `/entrar/` (no tiene colegio). Desde la ficha de un colegio activo puede "Iniciar modo soporte".
+
+**Contrato:** un colegio nuevo debe aceptarlo al entrar su administradora; `datos_demo` lo deja aceptado en los
+colegios demo.
 
 **Verificación en dos pasos en desarrollo:**
 - Administradoras y operador deben configurarla al entrar.

@@ -67,8 +67,7 @@ lo acepta y llega al panel; un docente del mismo colegio, antes de eso, ve que e
 
 Al entrar, la administradora ve las clases de hoy, las clases pendientes de pasar lista, el % de asistencia del
 mes, los estudiantes en alerta, las planificaciones por revisar y el uso de su plan. El docente ve su clase de hoy
-y las de los próximos 7 días con el botón para pasar lista, sus planificaciones con observaciones y sus alertas. Al
-pasar lista, puede marcar a todos presentes de una vez y corregir solo las ausencias.
+y las de los próximos 7 días con el botón para pasar lista, sus planificaciones con observaciones y sus alertas.
 
 **Why this priority**: es lo primero que ven todos los días (F-06, F-07); hoy el panel solo tiene enlaces.
 
@@ -85,8 +84,8 @@ de la administradora; como docente, ver su clase de hoy y pasar lista con "todos
    su estado y el botón de pasar lista en la de hoy.
 4. **Given** una planificación suya devuelta con observaciones, **When** abre su panel, **Then** la ve para
    corregirla.
-5. **Given** la pantalla de pasar lista sin registro, **When** elige "Marcar todos presentes", **Then** todos quedan
-   marcados presentes y solo cambia las ausencias antes de guardar.
+5. **Given** la pantalla de pasar lista sin registro, **When** se abre, **Then** todos vienen marcados presentes y
+   el docente solo cambia las ausencias antes de guardar (así funciona desde la spec 004).
 
 ---
 
@@ -206,7 +205,7 @@ el enlace para restablecer su clave.
   asistencia del mes, estudiantes en alerta, planificaciones por revisar y uso del plan, con enlaces.
 - **FR-003**: El panel del docente MUST mostrar sus clases de hoy y de los próximos 7 días con su estado y acceso a
   pasar lista, sus planificaciones con observaciones y sus estudiantes en alerta.
-- **FR-004**: Pasar lista MUST ofrecer marcar a todos presentes antes de guardar.
+- **FR-004**: Pasar lista MUST partir con todos marcados presentes (existe desde la spec 004; se verifica).
 
 **Planes**
 - **FR-005**: Crear, reactivar o cargar estudiantes MUST respetar el límite de estudiantes activos del plan; crear,

@@ -9,6 +9,7 @@ from talent.colegios.contexto import requerir_colegio_actual
 from talent.core import rut as rut_util
 
 from ..models import Estudiante, indice_rut
+from . import limites
 
 CAMPOS = ("nombres", "apellidos", "curso", "rut", "correo")
 
@@ -58,6 +59,7 @@ def _guardar(estudiante):
 
 
 def crear(request, datos):
+    limites.exigir_cupo_estudiantes()
     estudiante = Estudiante(**{campo: datos.get(campo) for campo in CAMPOS})
     _guardar(estudiante)
     registrar_evento(Evento.Accion.ESTUDIANTE_CREADO, request=request, recurso=estudiante)
@@ -78,6 +80,8 @@ def editar(request, estudiante, datos):
 
 def cambiar_estado(request, estudiante, activo):
     if estudiante.activo != activo:
+        if activo:
+            limites.exigir_cupo_estudiantes()
         estudiante.activo = activo
         estudiante.save(update_fields=["activo", "modificado"])
         accion = Evento.Accion.ESTUDIANTE_REACTIVADO if activo else Evento.Accion.ESTUDIANTE_DESACTIVADO

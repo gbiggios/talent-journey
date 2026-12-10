@@ -2,6 +2,56 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-09 — Spec 009 (v2): Plataforma ✅
+
+Spec: [`specs/009-plataforma/`](../specs/009-plataforma/spec.md). Aplica el §8 (soporte auditado) y el §9.1
+(contrato) del plan de seguridad.
+
+**Hecho**
+- **Contrato de encargo** aceptado en la app antes de usarla, versionado (D58); el docente ve un aviso mientras
+  tanto.
+- **Paneles con indicadores** (F-06, F-07):
+  - administradora: clases de hoy, sin pasar lista, % del mes, alertas, planificaciones por revisar y uso del plan;
+  - docente: hoy y los próximos 7 días con el botón de pasar lista, planificaciones con observaciones y alertas;
+  - "todos presentes" ya existía desde la spec 004 (pasar lista parte con todos marcados); se fijó con una prueba.
+- **Límites del plan** en todas las vías de alta (D60).
+- **Modo soporte** de solo lectura, auditado y visible en la nueva página **Actividad** del colegio (D59).
+- **Panel de plataforma** con uso por colegio, contrato y última actividad (D61); el operador ya no edita
+  retención, umbral ni contrato.
+- **Configuración** del colegio con el umbral de alerta (D62).
+- **Listas:**
+  - talleres con búsqueda, estado, paginación e inscritos frente a cupo (F-03);
+  - personas con búsqueda y paginación que la conserva (A-52).
+- **Claves:**
+  - "Enviar enlace de clave" desde Personas (F-08);
+  - "Olvidé mi contraseña" ahora sirve a los docentes importados sin clave (D63, defecto de la spec 007).
+- El formulario de estudiante muestra los errores generales (antes no tenía dónde mostrar el límite del plan).
+
+**Verificado**
+- **452 pruebas** pytest (25 nuevas). La matriz de aislamiento suma `personas:enlace_clave`.
+- **Mutación:** las 13 mutaciones fallan al menos una prueba:
+  - contrato no exigido o aceptado por el docente;
+  - soporte que escribe, descarga, no audita, no vence o entra a colegios suspendidos;
+  - límites ignorados en el alta, la carga o la copia;
+  - recuperación para cualquier cuenta sin clave;
+  - enlace de clave a uno mismo;
+  - panel que cuenta clases con asistencia como pendientes.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 20 de 21 checks y 0 violaciones de CSP.
+  - Altamira y Los Aromos aceptaron el contrato desde la app; el docente vio el aviso antes.
+  - Paneles con datos reales: 1 clase hoy, 4 sin pasar lista, 88 % del mes, 2 en alerta. El menú sigue en una
+    línea.
+  - Umbral 80 aplicado en los reportes; búsqueda de talleres con "7 de 20"; enlace de clave enviado.
+  - Soporte: franja visible, lectura sí, guardar y exportar no (403), terminar vuelve al panel de plataforma. La
+    administradora lo ve en Actividad con sus páginas y rechazos.
+  - El check que falló buscaba "Estudiantes activos" en la lista del panel de plataforma, que Django muestra en
+    mayúsculas por CSS; la captura muestra las columnas correctas y las pruebas lo cubren.
+- El operador entra por el login del panel de plataforma: desde la spec 002, `/entrar/` rechaza cuentas sin colegio.
+- Capturas `47`–`52` en `build/capturas/`.
+
+**Pendiente**
+- El contrato revisado por un abogado (spec 010).
+
 ## 2026-12-09 — Spec 008 (v2): Derechos de los titulares y ciclo de vida ✅
 
 Spec: [`specs/008-derechos-ciclo-vida/`](../specs/008-derechos-ciclo-vida/spec.md). Aplica el §7 (retención y fin

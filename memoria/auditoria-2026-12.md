@@ -91,7 +91,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 - **A-50 · Navbar docente sin nombre** (`current_user.nombre` no existe).
 - **A-51 · HTML mal cerrado** en `user/docente_dashboard.html` (8 `<div>`, 6 `</div>`).
-- **A-52 · Paginación de docentes pierde el filtro.**
+- ✅ *(v2, spec 009)* **A-52 · Paginación de docentes pierde el filtro.**
 - ✅ *(v2, spec 003)* **A-53 · Varios**: salas duplicadas, objetivo general vacío, `GET /admin/salas/<id>/edit` solo muestra la lista,
   `talleres/detalle` sin id, `attendance_details` no lista inscritos sin registro.
 - **A-54 · Código muerto restante**: `user/planificaciones_taller.html`, segunda instancia `Mail()` en
@@ -114,15 +114,15 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 - ✅ *(v2, spec 006)* **F-01 · Asistencia por alumno** (su % en todos sus talleres), alertas de baja asistencia, "justificado" explícito.
 - ✅ *(v2, spec 006)* **F-02 · Reportes por año y rango de fechas**; export del dashboard de asistencias.
-- **F-03 · Listas que crecen**: búsqueda, filtro por curso y paginación en estudiantes y talleres; buscador en la
+- ✅ *(v2, spec 009)* **F-03 · Listas que crecen**: búsqueda, filtro por curso y paginación en estudiantes y talleres; buscador en la
   asignación (hoy lista como "disponibles" a los ya inscritos); cupos y conteo de inscritos por taller.
 - ✅ *(v2, spec 007)* **F-04 · Carga masiva**: plantilla servida por la app (hoy es un link a un Drive personal), validación previa,
   resumen "N cargados / M omitidos", actualizar existentes, validar formato de RUT.
 - ✅ *(v2, spec 003)* **F-05 · Datos del taller**: objetivo general en el modal, cupo, horarios fuera de la lista fija; detectar
   conflictos de sala, docente o estudiante en el mismo horario.
-- **F-06 · Dashboard admin con indicadores**: clases de hoy, % de asistencia del mes, planificaciones pendientes.
-- **F-07 · Panel docente**: clase de hoy y próximas, alumnos del taller con curso y contacto, "todos presentes",
+- ✅ *(v2, spec 009)* **F-06 · Dashboard admin con indicadores**: clases de hoy, % de asistencia del mes, planificaciones pendientes.
+- ✅ *(v2, spec 009)* **F-07 · Panel docente**: clase de hoy y próximas, alumnos del taller con curso y contacto, "todos presentes",
   exportar su asistencia/bitácora, ver su perfil.
-- **F-08 · Cuentas**: recuperar clave por correo, admin resetea la clave de un docente.
+- ✅ *(v2, spec 009)* **F-08 · Cuentas**: recuperar clave por correo, admin resetea la clave de un docente.
 - ✅ *(v2, spec 005)* **F-09 · Planificación**: elegir el mes (no "el siguiente" forzado), borrar, comentario/aprobación del admin.
 - ✅ *(v2, spec 004)* **F-10 · Generar clases según el horario del taller** y considerar feriados.

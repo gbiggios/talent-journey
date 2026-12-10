@@ -13,7 +13,7 @@ from talent.auditoria.services import hmac_identificador, registrar_evento
 from talent.colegios.middleware import CLAVE_SESION
 
 from . import invitaciones, mfa
-from .forms import AltaInvitadoForm, ClaveInvitadoForm, CodigoForm, EntrarForm
+from .forms import AltaInvitadoForm, ClaveInvitadoForm, CodigoForm, EntrarForm, RecuperarClaveForm
 
 
 class EntrarView(auth_views.LoginView):
@@ -76,6 +76,7 @@ class CambiarClaveView(auth_views.PasswordChangeView):
 
 
 class RecuperarClaveView(auth_views.PasswordResetView):
+    form_class = RecuperarClaveForm
     template_name = "cuentas/clave_recuperar.html"
     email_template_name = "correos/recuperar_clave.txt"
     subject_template_name = "correos/recuperar_clave_asunto.txt"

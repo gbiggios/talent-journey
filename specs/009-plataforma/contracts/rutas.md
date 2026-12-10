@@ -9,7 +9,6 @@
 | POST | `/soporte/terminar/` | operador en soporte | Cierra el acceso y vuelve al panel de plataforma |
 | GET/POST | `/<ADMIN_URL>/colegios/colegio/<uuid>/soporte/` | operador | `motivo`, `minutos` (5–60) → inicia el soporte |
 | POST | `/personas/membresias/<uuid>/enlace-clave/` | admin | Envía el enlace de restablecimiento |
-| GET | `/clases/<uuid>/asistencia/?todos=presentes` | admin o responsable | Formulario con todos marcados presentes |
 | GET | `/talleres/?q=&estado=&page=` | admin | Búsqueda, filtro y paginación |
 | GET | `/personas/?q=&page=` | admin | Búsqueda y paginación |
 

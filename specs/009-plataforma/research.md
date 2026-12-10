@@ -49,11 +49,11 @@
   fijo de consultas.
 - **Rationale:** F-06 y F-07; la regla del porcentaje sigue en un solo lugar (D44).
 
-## R6. "Todos presentes" sin JavaScript
+## R6. "Todos presentes"
 
-- **Decision:** un enlace `?todos=presentes` que vuelve a mostrar el formulario con todos marcados presentes (solo
-  los que no tienen registro); el docente cambia las ausencias y guarda.
-- **Rationale:** sin JS propio (CSP estricta), sin guardar nada a ciegas.
+- **Decision:** no se agrega nada: desde la spec 004 la pantalla de pasar lista parte con todos marcados presentes
+  (los que no tienen registro) y el docente cambia solo las ausencias. Se agrega una prueba que lo fija.
+- **Rationale:** F-07 ya estaba cubierto; un botón extra no aporta.
 
 ## R7. Umbral por colegio
 

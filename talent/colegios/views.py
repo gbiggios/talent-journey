@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
 
+from . import panel as panel_servicio
 from .middleware import CLAVE_SESION
 from .models import Membresia
 from .permisos import requiere_rol
@@ -16,7 +17,11 @@ from .permisos import requiere_rol
 
 @requiere_rol()
 def panel(request):
-    return render(request, "colegios/panel.html")
+    if request.membresia.rol == Membresia.Rol.ADMIN_COLEGIO:
+        indicadores = panel_servicio.indicadores_admin(request)
+    else:
+        indicadores = panel_servicio.indicadores_docente(request)
+    return render(request, "colegios/panel.html", {"i": indicadores})
 
 
 @login_required

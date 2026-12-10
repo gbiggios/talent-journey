@@ -2,35 +2,66 @@
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
 <h1 class="h3 mb-1">{{ colegio_activo.nombre }}</h1>
-<p class="text-body-secondary mb-4">Hola, {{ user.nombre }} · {{ membresia_activa.get_rol_display }}</p>
+<p class="text-body-secondary mb-4">Hola, {{ user.nombre }} · {{ membresia_activa.get_rol_display }}{% if i.anio %} · Año {{ i.anio }}{% endif %}</p>
+{% if not i.anio %}
+  <div class="alert alert-info">Aún no hay un año escolar activo.{% if membresia_activa.rol == "admin_colegio" %} <a href="{% url 'anios:lista' %}">Créalo o actívalo aquí</a>.{% endif %}</div>
+{% endif %}
 
-<div class="row g-3">
-  {% if membresia_activa.rol == "admin_colegio" %}
-    <div class="col-sm-6 col-lg-4">
-      <a class="card h-100 text-decoration-none" href="{% url 'salas:lista' %}">
-        <div class="card-body">
-          <h2 class="h5 card-title">Salas</h2>
-          <p class="card-text text-body-secondary">Espacios donde se dictan los talleres.</p>
-        </div>
-      </a>
-    </div>
-    <div class="col-sm-6 col-lg-4">
-      <a class="card h-100 text-decoration-none" href="{% url 'privacidad:inicio' %}">
-        <div class="card-body">
-          <h2 class="h5 card-title">Privacidad</h2>
-          <p class="card-text text-body-secondary">Retención de los datos y exporte completo del colegio.</p>
-        </div>
-      </a>
-    </div>
-  {% else %}
-    <div class="col-sm-6 col-lg-4">
-      <a class="card h-100 text-decoration-none" href="{% url 'mis_talleres:lista' %}">
-        <div class="card-body">
-          <h2 class="h5 card-title">Mis talleres</h2>
-          <p class="card-text text-body-secondary">Tus talleres, sus clases y la asistencia.</p>
-        </div>
-      </a>
-    </div>
+{% if membresia_activa.rol == "admin_colegio" %}
+  {% if i.anio %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="border rounded p-3 h-100"><div class="small text-body-secondary">Clases hoy</div><div class="fs-3" data-prueba="clases-hoy">{{ i.hoy|length }}</div></div></div>
+    <div class="col-6 col-lg-2"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'reportes:general' %}"><div class="small text-body-secondary">Sin pasar lista</div><div class="fs-3{% if i.pendientes %} text-warning-emphasis{% endif %}" data-prueba="pendientes">{{ i.pendientes }}</div></a></div>
+    <div class="col-6 col-lg-2"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'reportes:general' %}{% if i.mes %}?mes={{ i.mes.desde.month }}{% endif %}"><div class="small text-body-secondary">Asistencia {% if i.mes %}de {{ i.mes.desde|date:"F"|lower }}{% else %}del mes{% endif %}</div><div class="fs-3" data-prueba="porcentaje-mes">{% if i.porcentaje_mes is None %}—{% else %}{{ i.porcentaje_mes }} %{% endif %}</div></a></div>
+    <div class="col-6 col-lg-2"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'reportes:alertas' %}"><div class="small text-body-secondary">Bajo {{ i.umbral }} %</div><div class="fs-3{% if i.alertas %} text-danger{% endif %}" data-prueba="alertas">{{ i.alertas }}</div></a></div>
+    <div class="col-6 col-lg-2"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'planificaciones:grilla' %}"><div class="small text-body-secondary">Planificaciones por revisar</div><div class="fs-3" data-prueba="por-revisar">{{ i.por_revisar }}</div></a></div>
+    <div class="col-6 col-lg-2"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'colegios:configuracion' %}"><div class="small text-body-secondary">Uso del plan</div><div class="small mt-1" data-prueba="uso">{{ i.uso.estudiantes }} de {{ i.uso.limite_estudiantes }} estudiantes<br>{{ i.uso.talleres }} de {{ i.uso.limite_talleres }} talleres</div></a></div>
+  </div>
+  <h2 class="h5">Clases de hoy</h2>
+  <table class="table align-middle mb-4">
+    <tbody>
+    {% for c in i.hoy %}
+      <tr><td>{{ c.taller.nombre }}</td><td>{{ c.inicio|time:"H:i" }}–{{ c.fin|time:"H:i" }}</td><td><span class="badge {{ c.estado_css }}">{{ c.estado }}</span></td>
+        <td class="text-end">{% if c.estado_clave == "pendiente" or c.estado_clave == "registrada" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'clases:asistencia' c.pk %}">Ver asistencia</a>{% endif %}</td></tr>
+    {% empty %}
+      <tr><td class="text-body-secondary">No hay clases hoy.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
   {% endif %}
-</div>
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-3"><a class="card h-100 text-decoration-none" href="{% url 'salas:lista' %}"><div class="card-body"><h2 class="h6 card-title">Salas</h2><p class="card-text small text-body-secondary">Espacios donde se dictan los talleres.</p></div></a></div>
+    <div class="col-sm-6 col-lg-3"><a class="card h-100 text-decoration-none" href="{% url 'colegios:configuracion' %}"><div class="card-body"><h2 class="h6 card-title">Configuración</h2><p class="card-text small text-body-secondary">Umbral de alerta, plan y contrato.</p></div></a></div>
+    <div class="col-sm-6 col-lg-3"><a class="card h-100 text-decoration-none" href="{% url 'privacidad:inicio' %}"><div class="card-body"><h2 class="h6 card-title">Privacidad</h2><p class="card-text small text-body-secondary">Retención de los datos y exporte completo.</p></div></a></div>
+    <div class="col-sm-6 col-lg-3"><a class="card h-100 text-decoration-none" href="{% url 'colegios:actividad' %}"><div class="card-body"><h2 class="h6 card-title">Actividad</h2><p class="card-text small text-body-secondary">Registro de acciones y accesos de soporte.</p></div></a></div>
+  </div>
+{% else %}
+  {% if i.anio %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><div class="small text-body-secondary">Clases sin pasar lista</div><div class="fs-3{% if i.pendientes %} text-warning-emphasis{% endif %}" data-prueba="pendientes">{{ i.pendientes }}</div></div></div>
+    <div class="col-6 col-lg-3"><a class="d-block border rounded p-3 h-100 text-decoration-none" href="{% url 'reportes:alertas' %}"><div class="small text-body-secondary">Estudiantes bajo {{ i.umbral }} %</div><div class="fs-3{% if i.alertas %} text-danger{% endif %}" data-prueba="alertas">{{ i.alertas }}</div></a></div>
+  </div>
+  <h2 class="h5">Hoy y los próximos 7 días</h2>
+  <table class="table align-middle mb-4">
+    <tbody>
+    {% for c in i.proximas %}
+      <tr><td><span class="text-capitalize">{{ c.fecha|date:"l" }}</span> {{ c.fecha|date:"d-m" }}</td><td>{{ c.taller.nombre }}</td><td>{{ c.inicio|time:"H:i" }}–{{ c.fin|time:"H:i" }}</td>
+        <td><span class="badge {{ c.estado_css }}">{{ c.estado }}</span></td>
+        <td class="text-end">{% if c.estado_clave == "pendiente" %}<a class="btn btn-sm btn-primary" href="{% url 'clases:asistencia' c.pk %}">Pasar lista</a>{% elif c.estado_clave == "registrada" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'clases:asistencia' c.pk %}">Ver o corregir</a>{% endif %}</td></tr>
+    {% empty %}
+      <tr><td class="text-body-secondary">No tienes clases en los próximos 7 días.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if i.observadas %}
+  <h2 class="h5">Planificaciones con observaciones</h2>
+  <ul class="list-group col-lg-8 mb-4">
+    {% for p in i.observadas %}<li class="list-group-item d-flex justify-content-between align-items-center">{{ p.taller.nombre }} · {{ p.get_mes_display }}<a class="btn btn-sm btn-outline-primary" href="{% url 'planificaciones:detalle' p.pk %}">Corregir</a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-4"><a class="card h-100 text-decoration-none" href="{% url 'mis_talleres:lista' %}"><div class="card-body"><h2 class="h6 card-title">Mis talleres</h2><p class="card-text small text-body-secondary">Tus talleres, sus clases y la asistencia.</p></div></a></div>
+  </div>
+{% endif %}
 {% endblock %}

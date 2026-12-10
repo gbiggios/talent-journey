@@ -5,8 +5,12 @@ activo), así que aquí se acota explícitamente al colegio activo y un intento 
 responde 404 y queda auditado, igual que `obtener_del_colegio_o_404`.
 """
 
+from urllib.parse import urlencode
+
 from django import forms
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import path
@@ -15,12 +19,14 @@ from django.views.decorators.http import require_POST
 from talent.auditoria.models import Evento
 from talent.auditoria.services import registrar_evento
 from talent.cuentas import invitaciones
+from talent.cuentas.forms import RecuperarClaveForm
 from talent.cuentas.models import DispositivoTOTP
 
 from .models import Invitacion, Membresia
 from .permisos import obtener_del_colegio_o_404, requiere_rol
 
 ADMIN = Membresia.Rol.ADMIN_COLEGIO
+POR_PAGINA = 25
 
 
 class InvitarForm(forms.Form):
@@ -80,7 +86,14 @@ def cambiar_estado(request, membresia, activa):
 
 @requiere_rol(ADMIN)
 def lista(request, form=None):
+    texto = request.GET.get("q", "").strip()
     membresias = membresias_del_colegio(request)
+    for palabra in texto.split():
+        membresias = membresias.filter(
+            Q(usuario__nombre__icontains=palabra) | Q(usuario__email__icontains=palabra)
+        )
+    pagina = Paginator(membresias, POR_PAGINA).get_page(request.GET.get("page"))
+    membresias = pagina.object_list
     con_mfa = set(
         DispositivoTOTP.objects.filter(
             usuario__in=[m.usuario_id for m in membresias], confirmado=True
@@ -92,6 +105,9 @@ def lista(request, form=None):
         "colegios/personas.html",
         {
             "membresias": membresias,
+            "pagina": pagina,
+            "q": texto,
+            "filtros": urlencode({"q": texto}) if texto else "",
             "con_mfa": con_mfa,
             "invitaciones": pendientes,
             "form": form or InvitarForm(),
@@ -161,6 +177,27 @@ def reactivar_membresia(request, pk):
     return _estado(request, pk, activa=True)
 
 
+@requiere_rol(ADMIN)
+@require_POST
+def enlace_clave(request, pk):
+    """Envía a la persona el correo de restablecimiento de clave (F-08); nunca se fija una clave ajena."""
+    membresia = obtener_membresia_o_404(request, pk)
+    if membresia.usuario_id == request.user.pk or not membresia.activa:
+        messages.error(request, "Solo a otra persona con membresía activa.")
+        return redirect("personas:lista")
+    form = RecuperarClaveForm({"email": membresia.usuario.email})
+    form.is_valid()
+    form.save(
+        request=request,
+        use_https=request.is_secure(),
+        email_template_name="correos/recuperar_clave.txt",
+        subject_template_name="correos/recuperar_clave_asunto.txt",
+    )
+    registrar_evento(Evento.Accion.CLAVE_ENLACE_ENVIADO, request=request, recurso=membresia)
+    messages.success(request, f"Enviamos a {membresia.usuario.email} el enlace para restablecer su clave.")
+    return redirect("personas:lista")
+
+
 app_name = "personas"
 
 urlpatterns = [
@@ -170,4 +207,5 @@ urlpatterns = [
     path("invitaciones/<uuid:pk>/reenviar/", reenviar_invitacion, name="reenviar_invitacion"),
     path("membresias/<uuid:pk>/desactivar/", desactivar_membresia, name="desactivar_membresia"),
     path("membresias/<uuid:pk>/reactivar/", reactivar_membresia, name="reactivar_membresia"),
+    path("membresias/<uuid:pk>/enlace-clave/", enlace_clave, name="enlace_clave"),
 ]

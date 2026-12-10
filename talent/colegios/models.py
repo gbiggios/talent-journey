@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
@@ -31,6 +32,16 @@ class Colegio(models.Model):
     # Años que se guardan los datos de un año escolar cerrado (plan §7; spec 008, R5).
     retencion_anios = models.PositiveSmallIntegerField(
         "retención (años)", default=2, validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
+    # Umbral de alerta de baja asistencia de los reportes (spec 009; antes fijo en 75, spec 006).
+    umbral_alerta = models.PositiveSmallIntegerField(
+        "umbral de alerta (%)", default=75, validators=[MinValueValidator(1), MaxValueValidator(100)]
+    )
+    # Contrato de encargo aceptado (spec 009, R1); el historial queda en la auditoría.
+    contrato_version = models.CharField("versión del contrato aceptada", max_length=20, blank=True)
+    contrato_aceptado_en = models.DateTimeField(null=True, blank=True)
+    contrato_aceptado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     fecha_alta = models.DateTimeField(auto_now_add=True)
     eliminado_en = models.DateTimeField(null=True, blank=True)
@@ -80,6 +91,38 @@ class Membresia(models.Model):
 
     def __str__(self):
         return f"{self.usuario} · {self.colegio} ({self.get_rol_display()})"
+
+
+class AccesoSoporte(models.Model):
+    """Acceso temporal y de solo lectura del operador a un colegio (plan §8; spec 009, R2).
+
+    Es un dato de la plataforma sobre el colegio (como `Membresia`), no un dato del colegio.
+    """
+
+    MAX_MINUTOS = 60
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    colegio = models.ForeignKey(Colegio, on_delete=models.PROTECT, related_name="accesos_soporte")
+    operador = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    motivo = models.CharField(max_length=300)
+    inicio = models.DateTimeField(default=timezone.now)
+    fin = models.DateTimeField()
+    cerrado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "acceso de soporte"
+        verbose_name_plural = "accesos de soporte"
+        ordering = ["-inicio"]
+        constraints = [
+            models.CheckConstraint(condition=Q(inicio__lt=F("fin")), name="soporte_inicio_antes_de_fin")
+        ]
+
+    def __str__(self):
+        return f"Soporte {self.colegio} {self.inicio:%d-%m-%Y %H:%M}"
+
+    @property
+    def vigente(self):
+        return self.cerrado_en is None and self.fin > timezone.now()
 
 
 class ColegioManager(models.Manager):

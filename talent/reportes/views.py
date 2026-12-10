@@ -53,7 +53,7 @@ def _consulta(request, anio):
     """Período y umbral pedidos; si el período no es válido, el error y el período por defecto (R3)."""
     form = PeriodoForm(request.GET, anio=anio)
     periodo = form.cleaned_data["periodo"] if form.is_valid() else servicio.periodo_por_defecto(anio)
-    umbral = servicio.umbral_de(request.GET.get("umbral"))
+    umbral = servicio.umbral_de(request.GET.get("umbral"), request.colegio.umbral_alerta)
     parametros = {"desde": periodo.desde.isoformat(), "hasta": periodo.hasta.isoformat(), "umbral": umbral}
     return {
         "form": form,

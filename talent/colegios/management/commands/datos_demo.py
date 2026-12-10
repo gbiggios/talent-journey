@@ -18,11 +18,14 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
+from talent.auditoria.models import Evento
+from talent.auditoria.services import registrar_evento
 from talent.catalogos.models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller
 from talent.clases.models import Asistencia, Bitacora, Clase, PeriodoSinClases, Planificacion
 from talent.clases.services.asistencia import nomina
 from talent.clases.services.clases import dias_sin_clases, generar_en_rango
 from talent.colegios.contexto import en_colegio
+from talent.colegios.contrato import CONTRATO_VERSION
 from talent.colegios.models import Colegio, Membresia
 from talent.reportes.services import alertas, periodo_por_defecto
 
@@ -137,6 +140,7 @@ class Command(BaseCommand):
         Usuario = get_user_model()
         if Usuario.objects.filter(email=USUARIOS[0][0]).exists():
             self.stdout.write("Los usuarios de demostración ya existen.")
+            self._contrato()
             self._catalogos()
             self._clases()
             self._planificaciones()
@@ -157,6 +161,7 @@ class Command(BaseCommand):
             for colegio, rol in membresias:
                 Membresia.objects.create(usuario=usuario, colegio=colegios[colegio], rol=rol)
 
+        self._contrato()
         self._catalogos()
         self._clases()
         self._planificaciones()
@@ -347,3 +352,22 @@ class Command(BaseCommand):
                         asistencia.save()
                         cambios += 1
             self.stdout.write(f"  Colegio Los Aromos: {cambios} inasistencias para las alertas de ejemplo.")
+
+    def _contrato(self):
+        """Los colegios demo aceptan el contrato vigente con su administradora (spec 009)."""
+        for nombre in COLEGIOS:
+            colegio = Colegio.objects.filter(nombre=nombre).first()
+            admin = Membresia.objects.filter(colegio=colegio, rol=ADMIN).select_related("usuario").first()
+            if colegio is None or admin is None or colegio.contrato_version == CONTRATO_VERSION:
+                continue
+            colegio.contrato_version = CONTRATO_VERSION
+            colegio.contrato_aceptado_en = timezone.now()
+            colegio.contrato_aceptado_por = admin.usuario
+            colegio.save(update_fields=["contrato_version", "contrato_aceptado_en", "contrato_aceptado_por"])
+            registrar_evento(
+                Evento.Accion.CONTRATO_ACEPTADO,
+                actor=admin.usuario,
+                colegio=colegio,
+                detalle={"version": CONTRATO_VERSION, "datos_demo": True},
+            )
+            self.stdout.write(f"  {nombre}: contrato {CONTRATO_VERSION} aceptado.")

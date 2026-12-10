@@ -17,20 +17,27 @@
   <div class="alert alert-info">Primero <a href="{% url 'anios:lista' %}">crea el año escolar</a>.</div>
 {% else %}
   {% if anio.cerrado %}<div class="alert alert-secondary">El año {{ anio }} está cerrado: solo consulta.</div>{% endif %}
+  <form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por taller o docente" aria-label="Buscar talleres"></div>
+    <div class="col-md-3"><select name="estado" class="form-select" aria-label="Estado"><option value="todos"{% if estado == "todos" %} selected{% endif %}>Todos</option><option value="activos"{% if estado == "activos" %} selected{% endif %}>Activos</option><option value="inactivos"{% if estado == "inactivos" %} selected{% endif %}>Inactivos</option></select></div>
+    <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100">Buscar</button></div>
+  </form>
   <table class="table align-middle">
-    <thead><tr><th>Taller</th><th>Horario</th><th>Sala</th><th>Docente</th><th>Estado</th></tr></thead>
+    <thead><tr><th>Taller</th><th>Horario</th><th>Sala</th><th>Docente</th><th class="text-end">Inscritos</th><th>Estado</th></tr></thead>
     <tbody>
-    {% for t in talleres %}
+    {% for t in pagina %}
       <tr {% if not t.activo %}class="text-body-secondary"{% endif %}>
         <td><a href="{% url 'talleres:detalle' t.pk %}">{{ t.nombre }}</a></td>
         <td>{% for b in t.bloques.all %}{{ b }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="text-body-secondary">Sin horario</span>{% endfor %}</td>
         <td>{{ t.sala }}</td><td>{{ t.docente.usuario.nombre }}</td>
+        <td class="text-end" data-prueba="inscritos">{{ t.inscritos }}{% if t.cupo %} de {{ t.cupo }}{% endif %}{% if t.cupo and t.inscritos >= t.cupo %} <span class="badge text-bg-warning">Lleno</span>{% endif %}</td>
         <td>{% if t.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="text-body-secondary">No hay talleres en {{ anio }}.</td></tr>
+      <tr><td colspan="6" class="text-body-secondary">{% if q or estado != "todos" %}Ningún taller coincide.{% else %}No hay talleres en {{ anio }}.{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
+  {% include "_paginacion.html" %}
 {% endif %}
 {% endblock %}

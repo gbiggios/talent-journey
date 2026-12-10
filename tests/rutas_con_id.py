@@ -55,6 +55,7 @@ RUTAS_CON_ID = {
     "personas:reenviar_invitacion": (_invitacion, ["POST"]),
     "personas:desactivar_membresia": (_membresia, ["POST"]),
     "personas:reactivar_membresia": (_membresia, ["POST"]),
+    "personas:enlace_clave": (_membresia, ["POST"]),
     # Spec 003
     "anios:activar": (lambda c: crear_anio(c, 2027, "preparacion"), ["POST"]),
     "anios:copiar": (lambda c: crear_anio(c, 2027, "preparacion"), ["POST"]),

@@ -74,13 +74,13 @@ def periodo_entre(anio, desde, hasta):
     return Periodo(anio, desde, hasta)
 
 
-def umbral_de(texto):
-    """Un umbral entre 1 y 100; cualquier otra cosa usa el de defecto."""
+def umbral_de(texto, defecto=UMBRAL):
+    """Un umbral entre 1 y 100; cualquier otra cosa usa el de defecto (el del colegio, spec 009)."""
     try:
         valor = int(texto)
     except (TypeError, ValueError):
-        return UMBRAL
-    return valor if 1 <= valor <= 100 else UMBRAL
+        return defecto
+    return valor if 1 <= valor <= 100 else defecto
 
 
 # --- Talleres visibles ------------------------------------------------------------------------------------

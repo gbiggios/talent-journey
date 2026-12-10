@@ -25,6 +25,7 @@ from talent.core.cifrado import DatoIlegible, cifrar, descifrar
 from talent.core.planillas import MAX_FILAS, PlanillaInvalida, leer_filas
 
 from ..models import Estudiante, indice_rut
+from . import limites
 
 PROPOSITO = "carga_estudiantes"
 VIGENCIA = 30 * 60
@@ -203,6 +204,18 @@ def _planear(filas):
     return filas
 
 
+def _limitar(filas):
+    """Las altas y reactivaciones que exceden el cupo del plan se omiten, en orden (spec 009)."""
+    cupo = limites.cupo_estudiantes()
+    for fila in filas:
+        if fila.accion == CREAR or (fila.accion == ACTUALIZAR and "activo" in fila.cambios):
+            if cupo > 0:
+                cupo -= 1
+            else:
+                fila.accion, fila.motivo = OMITIR, "Se alcanzó el límite de estudiantes activos del plan."
+    return filas
+
+
 def _comparar(fila, estudiante):
     fila.estudiante = str(estudiante.pk)
     if estudiante.bloqueado:
@@ -223,7 +236,7 @@ def revisar(contenido):
     except PlanillaInvalida as error:
         raise ArchivoRechazado(str(error)) from error
     indices, ignoradas = mapear_columnas(encabezados)
-    filas = _planear([_validar(numero, textos, indices) for numero, textos in crudas])
+    filas = _limitar(_planear([_validar(numero, textos, indices) for numero, textos in crudas]))
     if not filas:
         raise ArchivoRechazado("El archivo no tiene filas de estudiantes bajo los encabezados.")
     return {"filas": filas, "ignoradas": ignoradas, **_conteos(filas)}
@@ -273,7 +286,7 @@ def _leer_token(request, texto):
 
 def aplicar(request, texto):
     datos = _leer_token(request, texto)
-    filas = _planear([Fila(**f) for f in datos["filas"]])  # se revalida: la base pudo cambiar
+    filas = _limitar(_planear([Fila(**f) for f in datos["filas"]]))  # se revalida: la base pudo cambiar
     creados, actualizados = [], []
     for fila in filas:
         try:

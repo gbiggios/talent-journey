@@ -14,14 +14,12 @@ from talent.colegios.contexto import requerir_colegio_actual
 from talent.colegios.models import Membresia
 
 from ..models import AnioEscolar, BloqueHorario, Estudiante, Inscripcion, Sala, Taller, normalizar_nombre
+from . import limites
 from .anios import exigir_editable
+from .errores import Rechazo
 from .estudiantes import buscar
 
 CAMPOS = ("nombre", "objetivo", "cupo", "sala", "docente")
-
-
-class Rechazo(Exception):
-    """Operación rechazada por una regla del dominio; el mensaje se muestra tal cual a la persona."""
 
 
 # --- Opciones válidas para formularios --------------------------------------------------------------------
@@ -121,6 +119,7 @@ def inscritos_activos(taller):
 def crear_taller(request, anio, datos):
     _bloquear_anio(anio)
     exigir_editable(anio)
+    limites.exigir_cupo_talleres(anio)
     taller = Taller(anio=anio, **{c: datos.get(c) for c in CAMPOS})
     _guardar(taller)
     registrar_evento(Evento.Accion.TALLER_CREADO, request=request, recurso=taller)
@@ -155,6 +154,7 @@ def cambiar_estado_taller(request, taller, activo):
     if taller.activo == activo:
         return
     if activo:  # al volver, su horario no puede chocar con lo creado mientras estuvo inactivo
+        limites.exigir_cupo_talleres(taller.anio)
         for bloque in taller.bloques.all():
             validar_bloque(taller, bloque.dia, bloque.inicio, bloque.fin, excluir_bloque=bloque)
     taller.activo = activo
@@ -170,9 +170,11 @@ def copiar_talleres(request, origen, destino):
     if destino.estado != AnioEscolar.Estado.PREPARACION:
         raise Rechazo("Solo se pueden copiar talleres a un año en preparación.")
     copiados, omitidos, bloques_omitidos = [], [], 0
+    cupo = limites.cupo_talleres(destino)
     for original in origen.talleres.filter(activo=True).select_related("sala", "docente"):
         if (
-            _nombre_ocupado(destino, original.nombre)
+            len(copiados) >= cupo
+            or _nombre_ocupado(destino, original.nombre)
             or not original.sala.activa
             or not original.docente.activa
         ):

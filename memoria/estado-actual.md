@@ -20,24 +20,29 @@
   - **007**: carga de estudiantes desde Excel (plantilla, revisión por fila, confirmación sin guardar el archivo) e
     importación de una base de la v1 a un colegio con el comando `importar_v1`;
   - **008**: derechos de los titulares (descargar, bloquear, anonimizar a un estudiante), retención configurable,
-    exporte completo del colegio, eliminación al terminar el contrato con constancia y rotación de llaves.
+    exporte completo del colegio, eliminación al terminar el contrato con constancia y rotación de llaves;
+  - **009**: plataforma. Contrato aceptado en la app, modo soporte de solo lectura y auditado, límites del plan,
+    paneles con indicadores, panel de plataforma con uso por colegio, umbral por colegio, búsqueda y paginación de
+    talleres y personas, y enlace de restablecimiento de clave.
 
-  Verificación: **427 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
+  Verificación: **452 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask`.
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **009 — Plataforma**:
-   - alta de colegio con aceptación del contrato, panel de superadmin y modo soporte auditado;
-   - planes y límites; panel del colegio con indicadores (F-06, F-07); búsqueda y paginación (F-03, A-52);
-   - umbral de alerta configurable por colegio (pendiente de la spec 006).
+1. Spec **010 — Despliegue del piloto** (A-63):
+   - servidor endurecido con TLS, RLS en Postgres, respaldos cifrados con prueba de restauración y monitoreo;
+   - programar `aplicar_retencion`, custodiar las llaves fuera del servidor, SMTP real e IP real tras el proxy;
+   - escaneo ZAP, simulacro de incidente y documentos legales (el contrato revisado reemplaza al borrador, D58).
 
 ## Pendientes y riesgos conocidos
 
 - **GitHub, a mano:** activar *Secret scanning* y *Push protection*.
 - **Django:** subir a 6.2 LTS antes del piloto (D18).
+- **Contrato:** el texto es un borrador; la versión revisada por un abogado cambia `CONTRATO_VERSION` y todos los
+  colegios deben aceptarla de nuevo (D58).
 - **Despliegue (spec 010):** SMTP real y la IP real del cliente detrás del proxy (para axes y la auditoría).
 - **Llaves:** se rotan con `rotar_llaves` (spec 008). Perder `INDICE_CIEGO_LLAVE` no pierde datos (se recalcula
   desde los RUT); perder **todas** las llaves de `CIFRADO_LLAVES` sí: guardarlas fuera del servidor (spec 010).

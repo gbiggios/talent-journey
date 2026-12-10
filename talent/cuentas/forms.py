@@ -1,8 +1,23 @@
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 
 from talent.colegios.models import Membresia
+
+
+class RecuperarClaveForm(PasswordResetForm):
+    """Como el de Django, pero incluye cuentas activas sin clave con una membresía vigente.
+
+    Son los docentes importados de la v1 (spec 007, D51): no tienen clave y entran restableciéndola. Django
+    las excluye porque suelen ser cuentas de SSO; aquí no hay SSO y las cuentas vaciadas (D56) quedan
+    inactivas.
+    """
+
+    def get_users(self, email):
+        cuentas = get_user_model()._default_manager.filter(email__iexact=email.strip(), is_active=True)
+        for usuario in cuentas:
+            if usuario.has_usable_password() or Membresia.objects.vigentes().filter(usuario=usuario).exists():
+                yield usuario
 
 
 class EntrarForm(AuthenticationForm):

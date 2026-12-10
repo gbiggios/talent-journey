@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Configuración de {{ colegio_activo.nombre }}</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Alertas de asistencia</h2>
+    <form method="post" class="border rounded p-3">
+      {% csrf_token %}
+      <label class="form-label" for="id_umbral_alerta">{{ form.umbral_alerta.label }}</label>
+      <div class="d-flex gap-2"><input type="number" name="umbral_alerta" id="id_umbral_alerta" class="form-control w-auto" min="1" max="100" value="{{ form.umbral_alerta.value }}" required>
+        <button type="submit" class="btn btn-primary">Guardar</button></div>
+      {% for e in form.umbral_alerta.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+      <p class="small text-body-secondary mt-2 mb-0">Se usa por defecto en los reportes, las alertas y el panel. Solo cuentan estudiantes con 3 o más clases registradas.</p>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Plan</h2>
+    <dl class="row border rounded p-3 mx-0" data-prueba="plan">
+      <dt class="col-7">Plan</dt><dd class="col-5">{{ colegio_activo.get_plan_display }}</dd>
+      <dt class="col-7">Estudiantes activos</dt><dd class="col-5">{{ uso.estudiantes }} de {{ uso.limite_estudiantes }}</dd>
+      <dt class="col-7">Talleres activos{% if anio %} ({{ anio }}){% endif %}</dt><dd class="col-5 mb-0">{{ uso.talleres }} de {{ uso.limite_talleres }}</dd>
+    </dl>
+    <h2 class="h5 mt-4">Contrato</h2>
+    <p class="mb-1">Versión {{ colegio_activo.contrato_version }}, aceptada el {{ colegio_activo.contrato_aceptado_en|date:"d-m-Y" }}{% if colegio_activo.contrato_aceptado_por %} por {{ colegio_activo.contrato_aceptado_por.nombre }}{% endif %}.</p>
+    <a href="{% url 'colegios:contrato' %}">Leer el contrato</a>
+  </div>
+</div>
+{% endblock %}

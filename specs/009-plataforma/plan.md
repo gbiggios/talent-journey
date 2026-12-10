@@ -7,7 +7,7 @@
 - Contrato versionado que el colegio acepta antes de usar la app (control en el middleware de colegio).
 - Modo soporte de solo lectura con membresía sintética, auditoría por página y página de actividad para el colegio.
 - Límites del plan en todas las vías de alta.
-- Paneles con indicadores para la administradora y el docente, y "todos presentes".
+- Paneles con indicadores para la administradora y el docente ("todos presentes" ya existía).
 - Panel de plataforma con uso por colegio.
 - Umbral de alerta por colegio.
 - Listas con búsqueda y paginación, y enlace de restablecimiento de clave.

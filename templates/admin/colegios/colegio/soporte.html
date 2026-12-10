@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Durante el soporte verás el colegio como su administradora, <strong>sin poder guardar cambios ni descargar exportes</strong>. Cada página que abras queda registrada y el colegio ve el acceso con su motivo en «Actividad».</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Iniciar modo soporte">
+</form>
+{% endblock %}

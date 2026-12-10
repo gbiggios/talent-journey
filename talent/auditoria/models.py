@@ -102,6 +102,13 @@ class Evento(models.Model):
         EXPORTE_COMPLETO = "exporte_completo", "Exporte completo del colegio"
         COLEGIO_ELIMINADO = "colegio_eliminado", "Datos del colegio eliminados"
         LLAVES_ROTADAS = "llaves_rotadas", "Llaves de cifrado rotadas"
+        CONTRATO_ACEPTADO = "contrato_aceptado", "Contrato aceptado"
+        SOPORTE_INICIADO = "soporte_iniciado", "Soporte iniciado"
+        SOPORTE_TERMINADO = "soporte_terminado", "Soporte terminado"
+        SOPORTE_PAGINA = "soporte_pagina", "Soporte: página vista"
+        SOPORTE_DENEGADO = "soporte_denegado", "Soporte: acción rechazada"
+        CONFIGURACION_CAMBIADA = "configuracion_cambiada", "Configuración del colegio cambiada"
+        CLAVE_ENLACE_ENVIADO = "clave_enlace_enviado", "Enlace de restablecimiento de clave enviado"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"

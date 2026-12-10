@@ -206,3 +206,26 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   `CIFRADO_LLAVES` y recalcula los índices ciegos. *Motivo:* plan §7 (rotación anual); deja resuelto el pendiente
   de rotar `INDICE_CIEGO_LLAVE`.
 
+## Spec 009 (2026-12-09)
+
+- **D58 — El contrato se acepta en la app y es requisito para usarla.** `Colegio.contrato_version` debe ser
+  `CONTRATO_VERSION`; si no, el middleware de colegio lleva todo a `/contrato/`, donde solo la administradora
+  acepta (queda quién, cuándo, versión e IP). El texto actual es un borrador derivado del plan §9.1. *Motivo:* sin
+  contrato no hay base para tratar datos de NNA; versionarlo obliga a aceptar los cambios.
+- **D59 — Modo soporte de solo lectura con membresía sintética.** El operador lo inicia desde el panel de
+  plataforma (motivo + hasta 60 minutos); el middleware le da una membresía de administradora sin guardar, rechaza
+  toda escritura y los exportes (403 + evento), audita cada página y lo cierra al vencer. El colegio lo ve en
+  "Actividad". *Motivo:* plan §8; las acciones quedan a nombre del operador y no puede cambiar datos que el colegio
+  responde.
+- **D60 — Límites del plan en un solo servicio** (`catalogos/services/limites.py`): estudiantes activos no
+  anonimizados y talleres activos por año; se aplican en crear, reactivar, cargar (filas que exceden, omitidas) y
+  copiar. La importación de la v1 (operador) no se limita. *Motivo:* D15 los guardaba desde la spec 001.
+- **D61 — Panel de plataforma solo con conteos** (estudiantes, talleres, contrato, última actividad), con
+  `sin_aislamiento` permitido en `colegios/admin.py`. El operador no edita la retención, el umbral ni el contrato.
+- **D62 — Umbral de alerta por colegio** (75 por defecto) en "Configuración"; los reportes lo usan por defecto y
+  el parámetro `?umbral=` lo sigue cambiando para una consulta.
+- **D63 — "Olvidé mi contraseña" también para cuentas sin clave con membresía vigente.** Corrige un defecto de la
+  spec 007: los docentes importados de la v1 no recibían el enlace. La administradora puede enviarlo desde
+  "Personas" (F-08). *Motivo:* no hay SSO; las cuentas vaciadas al eliminar un colegio quedan inactivas y siguen
+  fuera.
+

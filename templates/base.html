@@ -10,6 +10,14 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if soporte %}
+  <div class="bg-warning-subtle border-bottom border-warning py-2" role="status" data-prueba="franja-soporte">
+    <div class="container d-flex flex-wrap gap-2 justify-content-between align-items-center small">
+      <span><strong>Modo soporte (solo lectura)</strong> en {{ soporte.colegio.nombre }} · {{ soporte.motivo }} · termina a las {{ soporte.fin|time:"H:i" }}. Cada página queda registrada y el colegio la ve.</span>
+      <form method="post" action="{% url 'colegios:terminar_soporte' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-dark">Terminar soporte</button></form>
+    </div>
+  </div>
+  {% endif %}
   <nav class="navbar navbar-expand-xl bg-body-tertiary border-bottom mb-4">
     <div class="container">
       <a class="navbar-brand fw-semibold lh-sm" href="{% url 'colegios:panel' %}">Talent Journey{% if colegio_activo and user.is_authenticated and not segundo_paso_pendiente %}<small class="d-block fw-normal text-body-secondary" data-prueba="colegio-activo">{{ colegio_activo.nombre }}</small>{% endif %}</a>

@@ -2,6 +2,7 @@
 {% block object-tools-items %}
   {% if original %}
     <li><a href="{% url 'admin:colegios_colegio_invitar' original.pk %}">Invitar administradora</a></li>
+    {% if original.estado == "activo" %}<li><a href="{% url 'admin:colegios_colegio_soporte' original.pk %}">Iniciar modo soporte</a></li>{% endif %}
   {% endif %}
   {{ block.super }}
 {% endblock %}

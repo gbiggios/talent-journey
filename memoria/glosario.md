@@ -20,6 +20,13 @@
   taller, o un RUT (D38).
 - **Carga masiva** (v2): alta o actualización de estudiantes desde una planilla `.xlsx`, en dos pasos (revisar y
   confirmar), con plantilla servida por la app (D47, D48).
+- **Contrato de encargo**: contrato entre el colegio (responsable) y Talent Journey (encargado); el colegio acepta
+  la versión vigente en la app antes de usarla (D58). Hoy es un borrador pendiente de revisión legal.
+- **Modo soporte**: acceso temporal (≤ 60 min) y de solo lectura del operador a un colegio, con motivo, auditado
+  por página y visible para el colegio en "Actividad" (D59).
+- **Límites del plan**: máximo de estudiantes activos y de talleres activos por año de cada colegio (D60).
+- **Umbral de alerta**: % de asistencia bajo el cual un estudiante aparece en alertas; por colegio, 75 por
+  defecto (D62).
 - **Bloqueo** (Ley 21.719): suspensión temporal del tratamiento de los datos de un estudiante mientras se resuelve
   una solicitud; sale de la nómina, inscripciones, cargas, reportes y vistas del docente (D53).
 - **Anonimización**: supresión irreversible de la identidad de un estudiante; quedan solo conteos sin identidad

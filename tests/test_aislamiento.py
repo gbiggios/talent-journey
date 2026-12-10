@@ -69,6 +69,7 @@ def test_sin_aislamiento_solo_se_usa_en_modulos_permitidos():
     permitidos = {
         RAIZ / "talent" / "colegios" / "models.py",
         RAIZ / "talent" / "colegios" / "permisos.py",
+        RAIZ / "talent" / "colegios" / "admin.py",  # conteos del panel de plataforma (spec 009)
         RAIZ / "talent" / "cuentas" / "invitaciones.py",  # aceptar: aún no hay colegio activo (spec 002, R5)
     }
     infractores = [
