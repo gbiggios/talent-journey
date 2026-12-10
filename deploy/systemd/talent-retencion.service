@@ -1,0 +1,20 @@
+[Unit]
+Description=Talent Journey: Retención de datos (spec 008) - spec 010
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=talent
+Group=talent
+WorkingDirectory=/opt/talent/app
+EnvironmentFile=/etc/talent/talent.env
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/talent
+ExecStart=/opt/talent/app/.venv/bin/python manage.py aplicar_retencion --aplicar

@@ -1,0 +1,19 @@
+[Unit]
+Description=Mailpit: SMTP local del ensayo (el correo no sale del contenedor) - spec 010
+After=network.target
+
+[Service]
+DynamicUser=true
+ExecStart=/usr/local/bin/mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

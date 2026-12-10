@@ -1,0 +1,7 @@
+[Unit]
+Description=Respaldo diario cifrado de Talent Journey - spec 010
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/talent/app/deploy/respaldo.sh

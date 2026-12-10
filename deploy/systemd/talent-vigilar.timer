@@ -1,0 +1,9 @@
+[Unit]
+Description=Talent Journey: Vigilancia de la auditoría (plan §8)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=Talent Journey (gunicorn) - spec 010
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=talent
+Group=talent
+WorkingDirectory=/opt/talent/app
+EnvironmentFile=/etc/talent/talent.env
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/talent
+ExecStart=/opt/talent/app/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8001 --workers 3 --timeout 120 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
