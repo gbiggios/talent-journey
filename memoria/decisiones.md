@@ -136,3 +136,26 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   línea) y el nombre del colegio va bajo la marca. *Motivo:* con "Planificaciones" el menú de la administradora ya
   no cabía en una línea y en el celular no había menú usable.
 
+## Spec 006 (2026-12-09)
+
+- **D41 — Justificada = motivo informado.** Una ausencia con motivo salud, familiar u otro es justificada; "sin
+  informar" no. *Motivo:* F-01 pedía "justificado explícito" y el motivo ya es una categoría cerrada (spec 004);
+  no hace falta otro campo ni migrar datos.
+- **D42 — Alertas con umbral 75 % y mínimo de 3 clases**, ajustable por consulta entre 1 y 100. Solo inscripciones
+  activas de estudiantes activos. *Motivo:* con 1 o 2 clases un porcentaje bajo es ruido; un umbral por colegio
+  necesita la configuración de la spec 009.
+- **D43 — Exportes:** `.xlsx` (openpyxl) y CSV en UTF-8 con BOM y `;` (Excel en español). Todo texto que empieza con
+  `= + - @`, tabulador o retorno de carro lleva un apóstrofo; se quitan los caracteres de control; nombres de hoja
+  saneados y únicos; nombre de archivo sin estudiantes y codificado; `Cache-Control: no-store`; solo nombre, curso
+  y conteos (sin RUT, correo, notas ni bitácoras); un evento `exporte_descargado` por descarga. *Motivo:* plan §6 y
+  §8, y A-47.
+- **D44 — El informe del taller reemplaza al resumen de la spec 004** (`/reportes/taller/<uuid>/`; sale
+  `clases:resumen`). La regla del porcentaje vive solo en `talent/reportes/services.py`. *Motivo:* dos páginas casi
+  iguales se separan con el tiempo.
+- **D45 — Los textos de planificaciones y bitácoras no se exportan.** *Motivo:* minimización; el exporte completo
+  de los datos del colegio es parte de la spec 008.
+- **D46 — Base de desarrollo en el mini PC** (CT 116 `talent-db`, PostgreSQL 17, UTF-8) mientras la PC no tenga
+  virtualización. Solo acepta al usuario `talent` por SSL desde la PC de desarrollo y desde el router de Tailscale
+  (CT 111), por donde pasa el tráfico de la PC a la LAN. *Motivo:* Docker Desktop necesita SVM, apagado en la
+  BIOS tras el cambio de procesador; CI sigue con su propio Postgres.
+

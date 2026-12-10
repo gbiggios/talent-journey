@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Asistencia de {{ taller }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Asistencia de {{ taller.nombre }} <small class="text-body-secondary">{{ taller.anio }}</small></h1>
+<p class="text-body-secondary">{{ taller.docente.usuario.nombre }}{% if not taller.activo %} · <span class="badge text-bg-secondary">Inactivo</span>{% endif %}</p>
+{% include "reportes/_periodo.html" %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="border rounded p-3"><div class="small text-body-secondary">Asistencia del taller</div><div class="fs-3" data-prueba="porcentaje">{% if porcentaje is None %}—{% else %}{{ porcentaje }} %{% endif %}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="border rounded p-3"><div class="small text-body-secondary">Clases con asistencia</div><div class="fs-3">{{ registradas }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="border rounded p-3"><div class="small text-body-secondary">Pendientes de registrar</div><div class="fs-3">{{ pendientes }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="border rounded p-3"><div class="small text-body-secondary">Suspendidas</div><div class="fs-3">{{ suspendidas }}</div></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Estudiantes</h2>
+  <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{% url 'reportes:exportar_taller' taller.pk %}?{{ parametros }}&amp;formato=xlsx">Descargar Excel</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'reportes:exportar_taller' taller.pk %}?{{ parametros }}&amp;formato=csv">Descargar CSV</a></div>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Estudiante</th><th>Curso</th><th class="text-end">Presente</th><th class="text-end">Justificadas</th><th class="text-end">Sin justificar</th><th class="text-end">Asistencia</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr{% if f.alerta %} class="table-danger"{% endif %}><td>{{ f.apellidos }}, {{ f.nombres }}{% if f.baja %} <span class="badge text-bg-secondary">Baja</span>{% endif %}{% if f.alerta %} <span class="badge text-bg-danger">Bajo {{ umbral }} %</span>{% endif %}</td><td>{{ f.curso }}</td>
+      <td class="text-end">{{ f.presentes }} de {{ f.total }}</td><td class="text-end">{{ f.justificadas }}</td><td class="text-end">{{ f.sin_justificar }}</td><td class="text-end">{{ f.porcentaje }} %</td></tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-body-secondary">No hay asistencia registrada en el período.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="small text-body-secondary">Una ausencia es justificada si tiene un motivo informado (salud, familiar u otro).</p>
+<div class="d-flex gap-3">
+  <a class="btn btn-link px-0" href="{% if es_admin %}{% url 'clases:taller' taller.pk %}{% else %}{% url 'mis_talleres:detalle' taller.pk %}{% endif %}">← Volver al taller</a>
+  <a class="btn btn-link px-0" href="{% url 'reportes:general' %}">Todos los reportes</a>
+</div>
+{% endblock %}

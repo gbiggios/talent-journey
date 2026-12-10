@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+{% include "reportes/_encabezado.html" with titulo="Reportes de asistencia" pestana="general" %}
+{% if not anio %}
+  <div class="alert alert-info">Aún no hay un año escolar{% if es_admin %}: <a href="{% url 'anios:lista' %}">créalo aquí</a>{% endif %}.</div>
+{% else %}
+  {% include "reportes/_periodo.html" %}
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Asistencia del período</div><div class="fs-3" data-prueba="porcentaje">{% if porcentaje is None %}—{% else %}{{ porcentaje }} %{% endif %}</div></div></div>
+    <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Asistencias registradas</div><div class="fs-3">{{ total }}</div></div></div>
+    <div class="col-sm-4"><div class="border rounded p-3"><div class="small text-body-secondary">Estudiantes bajo {{ umbral }} %</div><div class="fs-3">{{ en_alerta }}</div></div></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">{% if es_admin %}Talleres{% else %}Mis talleres{% endif %}</h2>
+    <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{% url 'reportes:exportar_general' %}?{{ parametros }}&amp;formato=xlsx">Descargar Excel</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'reportes:exportar_general' %}?{{ parametros }}&amp;formato=csv">Descargar CSV</a></div>
+  </div>
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Taller</th><th class="text-end">Con asistencia</th><th class="text-end">Pendientes</th><th class="text-end">Suspendidas</th><th class="text-end">Asistencia</th><th class="text-end">Bajo el umbral</th></tr></thead>
+    <tbody>
+    {% for t in talleres %}
+      <tr><td><a href="{% url 'reportes:taller' t.taller.pk %}?{{ parametros }}">{{ t.taller.nombre }}</a>{% if not t.taller.activo %} <span class="badge text-bg-secondary">Inactivo</span>{% endif %}<div class="small text-body-secondary">{{ t.taller.docente.usuario.nombre }}</div></td>
+        <td class="text-end">{{ t.registradas }}</td><td class="text-end">{% if t.pendientes %}<span class="badge text-bg-warning">{{ t.pendientes }}</span>{% else %}0{% endif %}</td><td class="text-end">{{ t.suspendidas }}</td>
+        <td class="text-end">{% if t.porcentaje is None %}—{% else %}{{ t.porcentaje }} %{% endif %}</td>
+        <td class="text-end">{% if t.en_alerta %}<span class="badge text-bg-danger">{{ t.en_alerta }}</span>{% else %}0{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-body-secondary">No hay talleres en {{ anio }}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="small text-body-secondary">Los archivos traen nombre, curso y conteos de cada estudiante, sin RUT, correos, notas ni bitácoras. Cada descarga queda registrada.</p>
+{% endif %}
+{% endblock %}

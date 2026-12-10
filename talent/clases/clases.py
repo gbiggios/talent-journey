@@ -1,4 +1,4 @@
-"""Clases de un taller, asistencia, bitácora y resumen (spec 004 y spec 005 US3)."""
+"""Clases de un taller, asistencia y bitácora (spec 004 y spec 005 US3; el resumen pasó a reportes)."""
 
 from django import forms
 from django.contrib import messages
@@ -82,21 +82,6 @@ def nueva(request, pk):
             messages.success(request, f"Clase del {clase.fecha:%d-%m-%Y} creada.")
             return redirect("clases:taller", pk=taller_.pk)
     return taller(request, pk, clase_form=form)
-
-
-@requiere_rol()
-def resumen(request, pk):
-    taller_ = obtener_del_colegio_o_404(request, Taller, pk)
-    admin_o_responsable(request, taller_)
-    return render(
-        request,
-        "clases/clases/resumen.html",
-        {
-            "taller": taller_,
-            "es_admin": es_admin(request),
-            **servicio_asistencia.resumen_taller(taller_),
-        },
-    )
 
 
 # --- Una clase --------------------------------------------------------------------------------------------
@@ -276,7 +261,6 @@ urlpatterns = [
     path("taller/<uuid:pk>/", taller, name="taller"),
     path("taller/<uuid:pk>/generar/", generar, name="generar"),
     path("taller/<uuid:pk>/nueva/", nueva, name="nueva"),
-    path("taller/<uuid:pk>/resumen/", resumen, name="resumen"),
     path("<uuid:pk>/editar/", editar, name="editar"),
     path("<uuid:pk>/suspender/", suspender, name="suspender"),
     path("<uuid:pk>/reactivar/", reactivar, name="reactivar"),

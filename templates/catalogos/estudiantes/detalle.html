@@ -15,17 +15,23 @@
   <dt class="col-sm-3">RUT</dt><dd class="col-sm-9">{{ rut|default:"—" }}</dd>
   <dt class="col-sm-3">Correo institucional</dt><dd class="col-sm-9">{{ estudiante.correo|default:"—" }}</dd>
 </dl>
-<h2 class="h5 mt-4">Talleres</h2>
-<table class="table">
-  <thead><tr><th>Año</th><th>Taller</th><th>Estado</th></tr></thead>
+<h2 class="h5 mt-4">Talleres y asistencia</h2>
+{% if anios %}<div class="d-flex flex-wrap gap-3 mb-3">{% for anio, total in anios %}<div class="border rounded p-3"><div class="small text-body-secondary">Asistencia {{ anio }}</div><div class="fs-4" data-prueba="total-{{ anio }}">{% if total.porcentaje is None %}—{% else %}{{ total.porcentaje }} %{% endif %}</div><div class="small text-body-secondary">{{ total.presentes }} de {{ total.total }} clases</div></div>{% endfor %}</div>{% endif %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Año</th><th>Taller</th><th>Estado</th><th class="text-end">Presente</th><th class="text-end">Justificadas</th><th class="text-end">Sin justificar</th><th class="text-end">Asistencia</th></tr></thead>
   <tbody>
-  {% for i in inscripciones %}
+  {% for i, a in filas %}
     <tr><td>{{ i.taller.anio }}</td><td><a href="{% url 'talleres:detalle' i.taller.pk %}">{{ i.taller }}</a></td>
-      <td>{% if i.activa %}<span class="badge text-bg-success">Inscrita/o</span>{% else %}<span class="badge text-bg-secondary">Baja {{ i.baja|date:"d-m-Y" }}</span>{% endif %}</td></tr>
+      <td>{% if i.activa %}<span class="badge text-bg-success">Inscrita/o</span>{% else %}<span class="badge text-bg-secondary">Baja {{ i.baja|date:"d-m-Y" }}</span>{% endif %}</td>
+      {% if a %}<td class="text-end">{{ a.presentes }} de {{ a.total }}</td><td class="text-end">{{ a.justificadas }}</td><td class="text-end">{{ a.sin_justificar }}</td>
+      <td class="text-end">{% if a.alerta %}<span class="badge text-bg-danger" title="Bajo {{ umbral }} %">{{ a.porcentaje }} %</span>{% else %}{{ a.porcentaje }} %{% endif %}</td>
+      {% else %}<td class="text-end text-body-secondary" colspan="3">Sin asistencia registrada</td><td class="text-end">—</td>{% endif %}</tr>
   {% empty %}
-    <tr><td colspan="3" class="text-body-secondary">Sin talleres.</td></tr>
+    <tr><td colspan="7" class="text-body-secondary">Sin talleres.</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 <a class="btn btn-link px-0" href="{% url 'estudiantes:lista' %}">← Volver a estudiantes</a>
 {% endblock %}

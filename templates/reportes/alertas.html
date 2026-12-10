@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Alertas de asistencia{% endblock %}
+{% block contenido %}
+{% include "reportes/_encabezado.html" with titulo="Alertas de baja asistencia" pestana="alertas" %}
+{% if not anio %}
+  <div class="alert alert-info">Aún no hay un año escolar.</div>
+{% else %}
+  {% include "reportes/_periodo.html" %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Bajo {{ umbral }} % ({{ alertas|length }})</h2>
+    <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{% url 'reportes:exportar_alertas' %}?{{ parametros }}&amp;formato=xlsx">Descargar Excel</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'reportes:exportar_alertas' %}?{{ parametros }}&amp;formato=csv">Descargar CSV</a></div>
+  </div>
+  <p class="small text-body-secondary">Estudiantes inscritos con al menos {{ minimo }} clases registradas en el período, del porcentaje más bajo al más alto.</p>
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Estudiante</th><th>Curso</th><th>Taller</th><th class="text-end">Presente</th><th class="text-end">Sin justificar</th><th class="text-end">Asistencia</th></tr></thead>
+    <tbody>
+    {% for f in alertas %}
+      <tr><td>{{ f.apellidos }}, {{ f.nombres }}</td><td>{{ f.curso }}</td><td><a href="{% url 'reportes:taller' f.taller.pk %}?{{ parametros }}">{{ f.taller.nombre }}</a></td>
+        <td class="text-end">{{ f.presentes }} de {{ f.total }}</td><td class="text-end">{{ f.sin_justificar }}</td><td class="text-end"><span class="badge text-bg-danger">{{ f.porcentaje }} %</span></td></tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-body-secondary">Nadie está bajo {{ umbral }} % en el período.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}

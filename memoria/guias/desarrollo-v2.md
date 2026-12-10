@@ -25,7 +25,8 @@ uv run python manage.py runserver
 `datos_demo` también crea, en cada colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (sin
 RUT ni correo, D30), sus feriados y vacaciones, todas las clases del año y la asistencia de las clases pasadas
 (la última semana queda pendiente, para probar "Pasar lista"), planificaciones de marzo a diciembre en todos
-los estados y bitácoras en una de cada tres clases con asistencia. Es idempotente: si el colegio ya tiene años no toca
+los estados, bitácoras en una de cada tres clases con asistencia y dos estudiantes de Los Aromos bajo el 75 %
+(para las alertas de la spec 006). Es idempotente: si el colegio ya tiene años no toca
 sus catálogos, y si ya tiene clases no toca su calendario.
 
 **Operador de plataforma:** se crea a mano con
@@ -45,6 +46,12 @@ largas se cortan con `=` al final. Para copiar un enlace, unir esas líneas.
 
 - Si Docker Desktop no está corriendo:
   `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"` y esperar a que `docker info` responda.
+- **Sin Docker (PC sin virtualización, D46):** la base corre en el mini PC, CT 116 `talent-db` (PostgreSQL 17,
+  `10.51.79.14:5432`, IP por DHCP). En `.env`: `POSTGRES_HOST=10.51.79.14` y `POSTGRES_PORT=5432`. Solo acepta al
+  usuario `talent` por SSL desde la PC (`10.51.79.9`) y desde el router de Tailscale (`10.51.79.139`); si cambia la
+  IP, editar `/etc/postgresql/17/main/pg_hba.conf` en el CT y `pg_ctlcluster 17 main reload`.
+- **Guiones de navegador:** antes de cada corrida, borrar `DispositivoTOTP` y `CodigoRecuperacion` de los usuarios
+  demo y `axes_reset`, porque el guion configura la verificación en dos pasos con una clave nueva.
 - **Probar las páginas de error reales** (con DEBUG, Django muestra su página técnica, que además lista
   `ADMIN_URL`): `DJANGO_DEBUG=0 uv run python manage.py runserver --insecure`.
 

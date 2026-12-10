@@ -24,12 +24,14 @@
               {% if membresia_activa.rol == "admin_colegio" %}
                 <a class="nav-link" href="{% url 'talleres:lista' %}">Talleres</a>
                 <a class="nav-link" href="{% url 'planificaciones:grilla' %}">Planificaciones</a>
+                <a class="nav-link" href="{% url 'reportes:general' %}">Reportes</a>
                 <a class="nav-link" href="{% url 'estudiantes:lista' %}">Estudiantes</a>
                 <a class="nav-link" href="{% url 'salas:lista' %}">Salas</a>
                 <a class="nav-link" href="{% url 'anios:lista' %}">Año escolar</a>
                 <a class="nav-link" href="{% url 'personas:lista' %}">Personas</a>
               {% else %}
                 <a class="nav-link" href="{% url 'mis_talleres:lista' %}">Mis talleres</a>
+                <a class="nav-link" href="{% url 'reportes:general' %}">Reportes</a>
               {% endif %}
             {% endif %}
             <a class="nav-link" href="{% url 'colegios:elegir' %}">Cambiar colegio</a>

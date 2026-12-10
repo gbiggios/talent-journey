@@ -18,7 +18,14 @@
   usaba `No realizado`, `En desarrollo` y `Planificado`, con dos vocabularios distintos (A-06).
 - **Control de nombres**: rechazo de un texto libre que contiene el nombre y primer apellido de un inscrito del
   taller, o un RUT (D38).
-- **Informe general**: % de asistencia por taller y mes del año escolar.
+- **Informe general**: % de asistencia por taller y mes del año escolar. En la v2 (spec 006) es el informe por
+  período: cada taller del año con sus clases con asistencia, pendientes, suspendidas, % y estudiantes en alerta.
+- **Ausencia justificada / sin justificar** (v2): una ausencia con motivo informado (salud, familiar u otro) es
+  justificada; con motivo "sin informar", sin justificar (D41).
+- **Alerta de baja asistencia**: inscrito activo con al menos 3 clases registradas y % bajo el umbral (75 % por
+  defecto) en un taller (D42).
+- **Inyección de fórmulas** (CSV/Excel injection): texto que empieza con `= + - @` y que Excel ejecuta como
+  fórmula al abrir el archivo. Los exportes le anteponen un apóstrofo (D43).
 - **Historial de asistencia**: grilla estudiantes × clases de un taller, editable por el admin.
 - **RUT**: identificador nacional chileno (`12345678-9`); el dígito verificador puede ser `K`.
 

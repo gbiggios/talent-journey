@@ -3,7 +3,8 @@
 Crea dos colegios ficticios, un administrador y un docente en cada uno, un monitor con membresía en ambos,
 algunas salas y, por colegio, el año 2026 activo con talleres, horarios y estudiantes inscritos (spec 003),
 sus feriados y vacaciones, las clases del año y la asistencia de las clases pasadas (spec 004), y
-planificaciones en distintos estados y bitácoras de ejemplo (spec 005).
+planificaciones en distintos estados y bitácoras de ejemplo (spec 005), y dos estudiantes con baja
+asistencia para que las alertas tengan contenido (spec 006).
 Los correos usan el dominio reservado ejemplo.cl. Los estudiantes no llevan RUT ni correo: un RUT
 "inventado" podría ser el de una persona real.
 """
@@ -23,6 +24,7 @@ from talent.clases.services.asistencia import nomina
 from talent.clases.services.clases import dias_sin_clases, generar_en_rango
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Colegio, Membresia
+from talent.reportes.services import alertas, periodo_por_defecto
 
 ADMIN = Membresia.Rol.ADMIN_COLEGIO
 DOCENTE = Membresia.Rol.DOCENTE
@@ -122,6 +124,8 @@ BITACORAS = [
     "Se repasaron las reglas de seguridad del espacio antes de empezar.",
 ]
 ACTIVIDADES = "Semana 1: repaso. Semanas 2 y 3: práctica guiada. Semana 4: muestra."
+# (taller, se marca ausente una de cada N asistencias presentes del primer inscrito)
+BAJA_ASISTENCIA = [("Orquesta", 2), ("Básquetbol", 3)]
 DIAS_SIN_REGISTRAR = 7  # la última semana queda pendiente, para que el docente demo tenga dónde pasar lista
 
 
@@ -136,6 +140,7 @@ class Command(BaseCommand):
             self._catalogos()
             self._clases()
             self._planificaciones()
+            self._baja_asistencia()
             return
 
         clave = os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
@@ -155,6 +160,7 @@ class Command(BaseCommand):
         self._catalogos()
         self._clases()
         self._planificaciones()
+        self._baja_asistencia()
         self.stdout.write(self.style.SUCCESS("Datos de demostración creados."))
         for email, _, _ in USUARIOS:
             self.stdout.write(f"  {email}")
@@ -307,3 +313,37 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"  {nombre}: {len(planes)} planificaciones y {len(bitacoras)} bitácoras de ejemplo."
             )
+
+    def _baja_asistencia(self):
+        """Dos estudiantes de Los Aromos bajo el 75 %, solo si nadie del colegio está en alerta."""
+        colegio = Colegio.objects.filter(nombre="Colegio Los Aromos").first()
+        if colegio is None:
+            return
+        with en_colegio(colegio):
+            anio = AnioEscolar.objects.filter(anio=2026).first()
+            if anio is None:
+                return
+            talleres = {t.nombre: t for t in anio.talleres.all()}
+            if alertas(talleres.values(), periodo_por_defecto(anio)):
+                return
+            cambios = 0
+            for nombre, cada in BAJA_ASISTENCIA:
+                inscripcion = (
+                    Inscripcion.objects.filter(taller=talleres.get(nombre), activa=True)
+                    .order_by("estudiante__apellidos", "estudiante__nombres")
+                    .first()
+                )
+                if inscripcion is None:
+                    continue
+                presentes = Asistencia.objects.filter(
+                    clase__taller=inscripcion.taller, estudiante=inscripcion.estudiante, presente=True
+                ).order_by("clase__fecha")
+                for i, asistencia in enumerate(presentes):
+                    if i % cada == 0:
+                        asistencia.presente = False
+                        asistencia.motivo = (
+                            Asistencia.Motivo.SALUD if i % 4 == 0 else Asistencia.Motivo.SIN_INFORMAR
+                        )
+                        asistencia.save()
+                        cambios += 1
+            self.stdout.write(f"  Colegio Los Aromos: {cambios} inasistencias para las alertas de ejemplo.")

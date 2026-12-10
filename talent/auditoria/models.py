@@ -90,6 +90,7 @@ class Evento(models.Model):
         PLANIFICACION_ELIMINADA = "planificacion_eliminada", "Planificación eliminada"
         BITACORA_GUARDADA = "bitacora_guardada", "Bitácora guardada"
         BITACORA_BORRADA = "bitacora_borrada", "Bitácora borrada"
+        EXPORTE_DESCARGADO = "exporte_descargado", "Exporte descargado"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"

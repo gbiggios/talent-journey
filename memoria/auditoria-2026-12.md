@@ -84,7 +84,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
   contando en el informe general.
 - ✅ *(v2, spec 005)* **A-46 · Planificaciones admin**: con los 10 meses creados muestra "Crear Planificación para None"; `puede_crear`
   es código muerto; el form se mete en la URL de redirección.
-- **A-47 · Exportes Excel**: nombre de taller con `:` o `/` → 500 (nombre de hoja inválido); hojas de más de 31
+- ✅ *(v2, spec 006)* **A-47 · Exportes Excel**: nombre de taller con `:` o `/` → 500 (nombre de hoja inválido); hojas de más de 31
   caracteres; `Content-Disposition` sin codificar.
 
 ## Interfaz menor
@@ -112,8 +112,8 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 
 ## Funcionalidades que faltan
 
-- **F-01 · Asistencia por alumno** (su % en todos sus talleres), alertas de baja asistencia, "justificado" explícito.
-- **F-02 · Reportes por año y rango de fechas**; export del dashboard de asistencias.
+- ✅ *(v2, spec 006)* **F-01 · Asistencia por alumno** (su % en todos sus talleres), alertas de baja asistencia, "justificado" explícito.
+- ✅ *(v2, spec 006)* **F-02 · Reportes por año y rango de fechas**; export del dashboard de asistencias.
 - **F-03 · Listas que crecen**: búsqueda, filtro por curso y paginación en estudiantes y talleres; buscador en la
   asignación (hoy lista como "disponibles" a los ya inscritos); cupos y conteo de inscritos por taller.
 - **F-04 · Carga masiva**: plantilla servida por la app (hoy es un link a un Drive personal), validación previa,

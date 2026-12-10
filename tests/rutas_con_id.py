@@ -80,7 +80,6 @@ RUTAS_CON_ID = {
     "clases:taller": (taller_completo, ["GET"]),
     "clases:generar": (taller_completo, ["POST"]),
     "clases:nueva": (taller_completo, ["POST"]),
-    "clases:resumen": (taller_completo, ["GET"]),
     "clases:editar": (clase_completa, ["GET", "POST"]),
     "clases:suspender": (clase_completa, ["POST"]),
     "clases:reactivar": (clase_completa, ["POST"]),
@@ -96,6 +95,9 @@ RUTAS_CON_ID = {
     "planificaciones:eliminar": (planificacion_completa, ["POST"]),
     "planificaciones:aprobar": (planificacion_completa, ["POST"]),
     "planificaciones:devolver": (planificacion_completa, ["POST"]),
+    # Spec 006
+    "reportes:taller": (taller_completo, ["GET"]),
+    "reportes:exportar_taller": (taller_completo, ["GET"]),
 }
 
 # Apps cuyos modelos son datos de un colegio: todos deben heredar ColegioModel.

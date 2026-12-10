@@ -1,6 +1,6 @@
 # Estado actual
 
-*Última actualización: 2026-12-04*
+*Última actualización: 2026-12-09*
 
 ## Dónde estamos
 
@@ -14,19 +14,21 @@
     suspender/reactivar/editar/eliminar, pasar lista (docente y admin) sobre la nómina vigente, motivo por categoría
     con nota cifrada y porcentaje solo sobre clases registradas;
   - **005**: planificación mensual con revisión de la administradora (aprobar o devolver con observaciones),
-    bitácora cifrada de cada clase y control que rechaza nombres de inscritos y RUT en los textos libres.
+    bitácora cifrada de cada clase y control que rechaza nombres de inscritos y RUT en los textos libres;
+  - **006**: reportes de asistencia por período (general, por taller y por estudiante), alertas de baja asistencia
+    y exportes a Excel y CSV sin inyección de fórmulas, sin datos de más y auditados.
 
-  Verificación: **292 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
+  Verificación: **345 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask`.
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **006 — Reportes y exportes**:
-   - informe por taller, mes y período; asistencia de cada estudiante en todos sus talleres;
-   - alertas de baja asistencia;
-   - exportes seguros (sin inyección de fórmulas) y auditados.
+1. Spec **007 — Carga masiva e importación desde v1**:
+   - Excel de estudiantes tolerante a errores, con plantilla servida por la app y resumen "N cargados / M omitidos";
+   - importador de una base de la v1 a un colegio (sus clases suspendidas con asistencia ya no cuentan en los
+     porcentajes, spec 006).
 
 ## Pendientes y riesgos conocidos
 
@@ -38,6 +40,8 @@
 - **Nómina al reinscribir:** reinscribir a alguien reemplaza su fecha de alta, así que no aparece en clases de su
   primer período que aún no tienen asistencia (research R4 de la spec 004). Si molesta en el piloto, guardar el
   historial de altas y bajas.
+- **PC de desarrollo sin virtualización:** desde el cambio al Ryzen 5700X, SVM está apagado en la BIOS y Docker no
+  arranca. La base de desarrollo corre en el mini PC (CT 116, ver la guía). Para volver a Docker local, activar SVM.
 - **Fuera del código:**
   - candidato a colegio piloto;
   - revisión legal (plan §9);

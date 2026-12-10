@@ -2,6 +2,55 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-09 — Spec 006 (v2): Reportes y exportes ✅
+
+Spec: [`specs/006-reportes-exportes/`](../specs/006-reportes-exportes/spec.md). Aplica el §6 (exportes) y el §8
+(auditoría) del plan de seguridad.
+
+**Hecho**
+- **Reportes** (`talent/reportes/`, menú "Reportes" para la administradora y el docente):
+  - informe general del año en vista por período (mes o rango): cada taller con clases con asistencia, pendientes,
+    suspendidas, % y estudiantes bajo el umbral;
+  - informe de un taller por estudiante: presentes, ausencias justificadas y sin justificar (D41), %, bajas y
+    alertas. Reemplaza al resumen de la spec 004 (D44);
+  - el docente ve solo sus talleres; un taller ajeno responde 404 auditado.
+- **Ficha del estudiante:** su asistencia en cada taller y el total por año.
+- **Alertas** (D42): inscritos activos con 3 o más clases y % bajo el umbral, del más bajo al más alto.
+- **Exportes** (D43): Excel y CSV del informe general, de un taller y de las alertas; fórmulas neutralizadas,
+  nombres de hoja válidos (A-47), sin RUT, correo, notas ni bitácoras, `no-store` y un evento por descarga.
+- `datos_demo` deja a dos estudiantes de Los Aromos bajo el 75 % para que las alertas tengan contenido.
+- La PC ya no tiene virtualización (SVM apagado tras el cambio a Ryzen): la base de desarrollo pasó al mini PC
+  (CT 116, D46).
+
+**Verificado**
+- **345 pruebas** pytest (53 nuevas). La matriz de aislamiento suma `reportes:taller` y `reportes:exportar_taller`
+  y pierde `clases:resumen`. Las pruebas vuelven a abrir cada archivo con openpyxl y `csv`.
+- **Mutación:** cada control desactivado hace fallar pruebas:
+  - sin neutralizar fórmulas: 8;
+  - sin sanear nombres de hoja: 4;
+  - el docente ve todos los talleres: 3;
+  - exporte sin auditar: 1;
+  - sin mínimo de clases en las alertas: 1;
+  - porcentaje con clases suspendidas: al principio 0, porque la app no deja suspender una clase con asistencia.
+    Como la v1 sí lo permitía (A-41) y esos datos llegarán al importar (spec 007), se agregó una prueba con ese
+    caso y ahora falla 1.
+- ruff, bandit, pip-audit, detect-secrets, migraciones y `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 18 de 19 checks en verde y 0 violaciones de CSP:
+  - informe general, por mes y con rango inválido;
+  - informe de un taller con la marca de alerta y las columnas de justificación;
+  - Excel del taller y general (hojas y sin RUT ni correo) y CSV con BOM y `;`, descargados y abiertos;
+  - alertas y umbral; ficha del estudiante;
+  - docente: solo sus talleres, también en su CSV.
+
+  El check que falló buscaba "No encontramos" en el 404 del docente: con `DEBUG` Django muestra su página técnica.
+  El estado 404 se comprobó aparte en el navegador y la página en español está cubierta por la matriz de pytest.
+  Las 12 descargas de las corridas dejaron 12 eventos `exporte_descargado` sin datos de estudiantes. Capturas
+  `34`–`38` en `build/capturas/`.
+
+**Pendiente**
+- Umbral de alerta por colegio (spec 009) y avisos por correo (spec de notificaciones).
+- Importación de la v1 y carga masiva (spec 007).
+
 ## 2026-12-04 — Spec 005 (v2): Planificación y bitácora ✅
 
 Spec: [`specs/005-planificacion-bitacora/`](../specs/005-planificacion-bitacora/spec.md). Aplica el §3 del plan de

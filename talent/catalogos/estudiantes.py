@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from talent.colegios.models import Membresia
 from talent.colegios.permisos import obtener_del_colegio_o_404, requiere_rol
 from talent.core import rut as rut_util
+from talent.reportes.services import UMBRAL, asistencia_estudiante
 
 from .models import Estudiante
 from .services import estudiantes as servicio
@@ -71,18 +72,34 @@ def nuevo(request):
     return render(request, "catalogos/estudiantes/form.html", {"form": form, "titulo": "Nuevo estudiante"})
 
 
+def _unicos(pares):
+    vistos, salida = set(), []
+    for anio, datos in pares:
+        if anio.pk not in vistos:
+            vistos.add(anio.pk)
+            salida.append((anio, datos))
+    return salida
+
+
 @requiere_rol(ADMIN)
 def detalle(request, pk):
     estudiante = obtener_del_colegio_o_404(request, Estudiante, pk)
     inscripciones = estudiante.inscripciones.select_related("taller", "taller__anio").order_by(
         "-taller__anio__anio", "taller__nombre"
     )
+    por_taller, por_anio = asistencia_estudiante(estudiante)
+    filas = [(i, por_taller.get(i.taller_id)) for i in inscripciones]
+    anios = [
+        (i.taller.anio, por_anio[i.taller.anio_id]) for i in inscripciones if i.taller.anio_id in por_anio
+    ]
     return render(
         request,
         "catalogos/estudiantes/detalle.html",
         {
             "estudiante": estudiante,
-            "inscripciones": inscripciones,
+            "filas": filas,
+            "anios": _unicos(anios),
+            "umbral": UMBRAL,
             "rut": rut_util.formatear(estudiante.rut) if estudiante.rut else "",
         },
     )

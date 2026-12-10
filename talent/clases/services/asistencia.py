@@ -1,7 +1,10 @@
-"""Asistencia: nómina vigente, pasar lista y porcentajes (spec 004, US2 y US4; research R4, R5 y R7)."""
+"""Asistencia: nómina vigente y pasar lista (spec 004, US2; research R4 y R5).
+
+Los porcentajes están en `talent.reportes.services` (spec 006).
+"""
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.utils import timezone
 
 from talent.auditoria.models import Evento
@@ -101,30 +104,3 @@ def guardar(request, clase, marcas):
             detalle={"cambios": len(cambiados), "estudiantes": cambiados},
         )
     return {"registrados": creadas if primera_vez else 0, "cambios": len(cambiados)}
-
-
-def porcentaje(presentes, total):
-    return round(100 * presentes / total) if total else None
-
-
-def resumen_taller(taller):
-    """Presentes sobre asistencias registradas en clases no suspendidas (FR-014, FR-015)."""
-    base = Asistencia.objects.filter(clase__taller=taller, clase__suspendida=False)
-    contar = {"presentes": Count("pk", filter=Q(presente=True)), "total": Count("pk")}
-    filas = list(
-        base.values("estudiante_id", "estudiante__nombres", "estudiante__apellidos", "estudiante__curso")
-        .annotate(**contar)
-        .order_by("estudiante__apellidos", "estudiante__nombres")
-    )
-    for fila in filas:
-        fila["porcentaje"] = porcentaje(fila["presentes"], fila["total"])
-    total = base.aggregate(**contar)
-    pendientes = Clase.objects.filter(
-        taller=taller, suspendida=False, fecha__lte=timezone.localdate(), asistencias__isnull=True
-    ).count()
-    return {
-        "filas": filas,
-        "porcentaje": porcentaje(total["presentes"], total["total"]),
-        "registradas": Clase.objects.filter(taller=taller, asistencias__isnull=False).distinct().count(),
-        "pendientes": pendientes,
-    }

@@ -4,9 +4,9 @@ from datetime import timedelta
 
 from django.urls import reverse
 
-from talent.clases.services.asistencia import resumen_taller
 from talent.colegios.contexto import en_colegio
 from talent.colegios.models import Membresia
+from talent.reportes.services import informe_taller, periodo_por_defecto
 
 from .conftest import entrar
 from .fabricas import (
@@ -27,7 +27,7 @@ def _pasadas(taller, n):
 
 def _resumen(taller):
     with en_colegio(taller.colegio):
-        return resumen_taller(taller)
+        return informe_taller(taller, periodo_por_defecto(taller.anio))
 
 
 def _fila(resumen, estudiante):
@@ -85,21 +85,21 @@ def test_la_baja_no_cambia_el_porcentaje_del_taller(cliente, admin_a, colegio_a)
     cliente.enviar(reverse("talleres:baja_inscripcion", kwargs={"pk": inscripcion.pk}))
     resumen = _resumen(taller)
     assert resumen["porcentaje"] == antes == 50
-    assert {f["estudiante__apellidos"] for f in resumen["filas"]} == {"Uno", "Otro"}
+    assert {f["apellidos"] for f in resumen["filas"]} == {"Uno", "Otro"}
 
 
 def test_sin_registros_muestra_guion(cliente, admin_a, colegio_a):
     taller = crear_taller(colegio_a, anio=crear_anio_en_curso(colegio_a))
     assert _resumen(taller)["porcentaje"] is None
     entrar(cliente, admin_a)
-    html = cliente.get(reverse("clases:resumen", kwargs={"pk": taller.pk})).content.decode()
-    assert '<div class="fs-3">—</div>' in html
+    html = cliente.get(reverse("reportes:taller", kwargs={"pk": taller.pk})).content.decode()
+    assert '<div class="fs-3" data-prueba="porcentaje">—</div>' in html
 
 
 def test_resumen_para_el_docente_responsable_y_no_para_otro(cliente, otro_cliente, docente_a, colegio_a):
     anio = crear_anio_en_curso(colegio_a)
     propio = crear_taller(colegio_a, anio=anio, docente=Membresia.objects.get(usuario=docente_a))
     entrar(cliente, docente_a)
-    assert cliente.get(reverse("clases:resumen", kwargs={"pk": propio.pk})).status_code == 200
+    assert cliente.get(reverse("reportes:taller", kwargs={"pk": propio.pk})).status_code == 200
     entrar(otro_cliente, docente_de(colegio_a).usuario)
-    assert otro_cliente.get(reverse("clases:resumen", kwargs={"pk": propio.pk})).status_code == 404
+    assert otro_cliente.get(reverse("reportes:taller", kwargs={"pk": propio.pk})).status_code == 404

@@ -1,0 +1,13 @@
+{% for e in errores %}<div class="alert alert-warning" role="alert">{{ e }} Se muestra el período por defecto.</div>{% endfor %}
+<form method="get" class="row g-2 align-items-end mb-3" aria-label="Período del informe">
+  <div class="col-sm-6 col-lg-2"><label class="form-label small mb-1" for="id_mes">Mes</label>
+    <select name="mes" id="id_mes" class="form-select form-select-sm">{% for valor, nombre in form.fields.mes.choices %}<option value="{{ valor }}"{% if form.cleaned_data.mes == valor %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label small mb-1" for="id_desde">Desde</label>
+    <input type="date" name="desde" id="id_desde" class="form-control form-control-sm" value="{{ periodo.desde|date:'Y-m-d' }}" min="{{ periodo.anio.inicio|date:'Y-m-d' }}" max="{{ periodo.anio.termino|date:'Y-m-d' }}"></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label small mb-1" for="id_hasta">Hasta</label>
+    <input type="date" name="hasta" id="id_hasta" class="form-control form-control-sm" value="{{ periodo.hasta|date:'Y-m-d' }}" min="{{ periodo.anio.inicio|date:'Y-m-d' }}" max="{{ periodo.anio.termino|date:'Y-m-d' }}"></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label small mb-1" for="id_umbral">Umbral de alerta (%)</label>
+    <input type="number" name="umbral" id="id_umbral" class="form-control form-control-sm" value="{{ umbral }}" min="1" max="100"></div>
+  <div class="col-lg-auto"><button type="submit" class="btn btn-sm btn-primary">Ver</button></div>
+</form>
+<p class="small text-body-secondary">Período {{ periodo }}. Si eliges un mes, reemplaza las fechas. El porcentaje cuenta solo las clases no suspendidas con asistencia registrada.</p>
