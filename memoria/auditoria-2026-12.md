@@ -43,7 +43,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - ✅ *(v2, spec 003)* **A-11 · Faltan restricciones de unicidad**: planificación (taller, mes) — se crean dos "marzo" y una desaparece de
   la vista; asistencia (clase, estudiante); inscripción (estudiante, taller). `mes` y `estado` aceptan cualquier texto.
 - ✅ *(v2, spec 003)* **A-12 · Duplicados dan 500** en vez de un mensaje: RUT de estudiante (crear/editar), RUT de docente al editar.
-- **A-13 · Carga Excel todo-o-nada**: un RUT existente → 500 y no carga ninguna fila; columnas mal nombradas →
+- ✅ *(v2, spec 007)* **A-13 · Carga Excel todo-o-nada**: un RUT existente → 500 y no carga ninguna fila; columnas mal nombradas →
   `KeyError`; archivo corrupto → `ValueError`; sin rollback; el archivo queda en `uploads/`; RUT sin normalizar.
 - ✅ *(v2, spec 002)* **A-14 · Credenciales duplicadas y desincronizadas.** `DOCENTE.contraseña` no se usa para entrar (columna muerta)
   y cada edición la pisa con el hash del RUT; editar el RUT no cambia `User.username` (no puede entrar con el nuevo);
@@ -116,7 +116,7 @@ Cada spec del [roadmap](roadmap.md) indica qué `A-xx` / `F-xx` cierra. Al cerra
 - ✅ *(v2, spec 006)* **F-02 · Reportes por año y rango de fechas**; export del dashboard de asistencias.
 - **F-03 · Listas que crecen**: búsqueda, filtro por curso y paginación en estudiantes y talleres; buscador en la
   asignación (hoy lista como "disponibles" a los ya inscritos); cupos y conteo de inscritos por taller.
-- **F-04 · Carga masiva**: plantilla servida por la app (hoy es un link a un Drive personal), validación previa,
+- ✅ *(v2, spec 007)* **F-04 · Carga masiva**: plantilla servida por la app (hoy es un link a un Drive personal), validación previa,
   resumen "N cargados / M omitidos", actualizar existentes, validar formato de RUT.
 - ✅ *(v2, spec 003)* **F-05 · Datos del taller**: objetivo general en el modal, cupo, horarios fuera de la lista fija; detectar
   conflictos de sala, docente o estudiante en el mismo horario.

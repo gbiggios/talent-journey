@@ -125,7 +125,8 @@ asistencia del año muestra los mismos totales que la v1.
 - Un estudiante inactivo que vuelve a aparecer en la planilla (por RUT): se reactiva.
 - La confirmación llega después de 30 minutos, desde otra cuenta o de otro colegio: se rechaza y hay que volver a
   subir el archivo.
-- Entre la revisión y la confirmación otra persona registra el mismo RUT: esa fila se omite al confirmar.
+- Entre la revisión y la confirmación otra persona registra el mismo RUT: al confirmar se revalida y esa fila
+  actualiza al estudiante recién registrado en vez de duplicarlo.
 - Importación v1: horario que no se entiende ("A convenir") → taller sin bloque y clases con horario por defecto,
   informado; dos clases el mismo día → se importa una; nombre de taller repetido → se le agrega " (2)"; mes de
   planificación que no se entiende → se omite, informado.

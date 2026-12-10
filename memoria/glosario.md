@@ -18,6 +18,10 @@
   usaba `No realizado`, `En desarrollo` y `Planificado`, con dos vocabularios distintos (A-06).
 - **Control de nombres**: rechazo de un texto libre que contiene el nombre y primer apellido de un inscrito del
   taller, o un RUT (D38).
+- **Carga masiva** (v2): alta o actualización de estudiantes desde una planilla `.xlsx`, en dos pasos (revisar y
+  confirmar), con plantilla servida por la app (D47, D48).
+- **Importación v1**: traspaso de una base SQLite de la v1 a un colegio y año de la v2 con el comando
+  `importar_v1`, en prueba salvo `--aplicar` (D50, D51).
 - **Informe general**: % de asistencia por taller y mes del año escolar. En la v2 (spec 006) es el informe por
   período: cada taller del año con sus clases con asistencia, pendientes, suspendidas, % y estudiantes en alerta.
 - **Ausencia justificada / sin justificar** (v2): una ausencia con motivo informado (salud, familiar u otro) es

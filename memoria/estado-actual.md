@@ -1,6 +1,6 @@
 # Estado actual
 
-*Última actualización: 2026-12-09*
+*Última actualización: 2026-12-10*
 
 ## Dónde estamos
 
@@ -16,19 +16,20 @@
   - **005**: planificación mensual con revisión de la administradora (aprobar o devolver con observaciones),
     bitácora cifrada de cada clase y control que rechaza nombres de inscritos y RUT en los textos libres;
   - **006**: reportes de asistencia por período (general, por taller y por estudiante), alertas de baja asistencia
-    y exportes a Excel y CSV sin inyección de fórmulas, sin datos de más y auditados.
+    y exportes a Excel y CSV sin inyección de fórmulas, sin datos de más y auditados;
+  - **007**: carga de estudiantes desde Excel (plantilla, revisión por fila, confirmación sin guardar el archivo) e
+    importación de una base de la v1 a un colegio con el comando `importar_v1`.
 
-  Verificación: **345 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
+  Verificación: **399 pruebas**, guiones de navegador en verde y CI de GitHub. Detalle en el
   [historial](historial.md).
 - **v1 (Flask)** congelada en el tag `v1-flask`.
 - Cómo levantar y probar: [guias/desarrollo-v2.md](guias/desarrollo-v2.md).
 
 ## Qué sigue
 
-1. Spec **007 — Carga masiva e importación desde v1**:
-   - Excel de estudiantes tolerante a errores, con plantilla servida por la app y resumen "N cargados / M omitidos";
-   - importador de una base de la v1 a un colegio (sus clases suspendidas con asistencia ya no cuentan en los
-     porcentajes, spec 006).
+1. Spec **008 — Derechos de titulares y ciclo de vida**:
+   - exportar, rectificar, bloquear y anonimizar los datos de un estudiante;
+   - retención configurable y baja de colegio con exporte completo y eliminación.
 
 ## Pendientes y riesgos conocidos
 

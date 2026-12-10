@@ -159,3 +159,26 @@ Registro `Dnn` con fecha y motivo. Las más nuevas abajo.
   (CT 111), por donde pasa el tráfico de la PC a la LAN. *Motivo:* Docker Desktop necesita SVM, apagado en la
   BIOS tras el cambio de procesador; CI sigue con su propio Postgres.
 
+## Spec 007 (2026-12-10)
+
+- **D47 — Carga en dos pasos sin guardar nada en el servidor.** La revisión manda de vuelta las filas aplicables
+  en un token Fernet (llaves de `CIFRADO_LLAVES`) atado al propósito, al colegio y al usuario, que vence a los 30
+  minutos; al confirmar se revalida cada fila contra la base. *Motivo:* el plan §6 exige no guardar el archivo;
+  la sesión dejaría RUT en claro en su tabla y pedir el archivo dos veces es mala experiencia.
+- **D48 — Columnas tolerantes y coincidencia solo por RUT.** Encabezados sin tildes, mayúsculas ni separadores,
+  con sinónimos (incluida la planilla de la v1). Con RUT se crea o actualiza; sin RUT y con un estudiante del mismo
+  nombre se omite; con RUT nuevo y un homónimo sin RUT, se le agrega el RUT. Un RUT sin guion es error (podría ser
+  un número sin dígito verificador). *Motivo:* A-13 y F-04; sin RUT no se adivina si dos "Martina Soto" son la misma.
+- **D49 — Toda subida queda en memoria.** `FILE_UPLOAD_HANDLERS` con un manejador propio que descarta el archivo al
+  pasar de 2 MB; además, solo `.xlsx`, sin `vbaProject.bin`, hasta 30 MB descomprimido, 2.000 filas y 20 columnas,
+  y `openpyxl` con `data_only` (nunca fórmulas). *Motivo:* con los manejadores de Django un archivo grande pasa por
+  un temporal en disco antes de que la vista pueda rechazarlo.
+- **D50 — La importación de la v1 es un comando del operador** (`importar_v1`), en prueba salvo `--aplicar`, a un
+  año vacío (si no existe se crea cerrado), con el SQLite abierto en solo lectura y consultas fijas. *Motivo:* trae
+  un sistema completo y crea cuentas; no es una tarea para la web de un colegio.
+- **D51 — Mapeo de la v1 con las reglas de la v2.** Docentes → cuenta sin clave + membresía de docente (entran con
+  "Olvidé mi contraseña"); sin su RUT, teléfono ni claves. RUT o correo inválido → se descarta el dato, no el
+  estudiante. Justificación → motivo por palabras clave y el texto en la nota cifrada. Planificaciones en borrador
+  (la v1 no tenía revisión, D37). Bitácoras cifradas, contando las que nombran a un inscrito para revisarlas.
+  *Motivo:* lo que no se puede traer limpio se informa, no se inventa.
+

@@ -3,7 +3,8 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">Estudiantes</h1>
-  <a class="btn btn-primary" href="{% url 'estudiantes:nuevo' %}">Nuevo estudiante</a>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'carga:inicio' %}">Cargar desde Excel</a>
+    <a class="btn btn-primary" href="{% url 'estudiantes:nuevo' %}">Nuevo estudiante</a></div>
 </div>
 <form method="get" class="row g-2 mb-3">
   <div class="col-md-5"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por nombre o RUT completo" aria-label="Buscar"></div>

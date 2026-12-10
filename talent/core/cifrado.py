@@ -32,9 +32,10 @@ def cifrar(texto):
     return _motor().encrypt(texto.encode()).decode()
 
 
-def descifrar(token):
+def descifrar(token, ttl=None):
+    """`ttl` en segundos: un token más antiguo se trata como ilegible."""
     try:
-        return _motor().decrypt(token.encode()).decode()
+        return _motor().decrypt(token.encode(), ttl=ttl).decode()
     except InvalidToken as error:
         raise DatoIlegible("No se pudo descifrar el dato con las llaves configuradas.") from error
 

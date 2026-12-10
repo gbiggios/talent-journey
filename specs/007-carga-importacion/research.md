@@ -69,8 +69,9 @@
   - sin RUT y sin coincidencia → **se crea**;
   - repetida dentro del archivo (mismo RUT, o mismo nombre sin RUT) → **omitida**.
 
-  Al confirmar se aplica fila por fila con `savepoint`: si en el intertanto otra persona registró el RUT, esa fila
-  se omite y las demás siguen.
+  Al confirmar se vuelve a decidir cada fila contra la base (si en el intertanto otra persona registró el RUT,
+  la fila lo actualiza en vez de duplicarlo) y se aplica fila por fila con `savepoint`: si aun así una choca, se
+  omite y las demás siguen.
 - **Rationale:** F-04 pide actualizar existentes; sin RUT no hay forma segura de saber si dos "Martina Soto" son la
   misma persona, así que no se adivina.
 

@@ -2,6 +2,54 @@
 
 Lo más nuevo arriba. Cada entrada: qué se hizo, cómo se verificó y qué quedó pendiente.
 
+## 2026-12-10 — Spec 007 (v2): Carga masiva e importación desde la v1 ✅
+
+Spec: [`specs/007-carga-importacion/`](../specs/007-carga-importacion/spec.md). Aplica el §6 (archivos) y el §8
+(auditoría) del plan de seguridad.
+
+**Hecho**
+- **Carga de estudiantes desde Excel** ("Estudiantes" → "Cargar desde Excel"):
+  - plantilla servida por la app, con hoja de instrucciones y sin datos de personas;
+  - revisión antes de guardar: cada fila con "se crea", "se actualiza", "sin cambios" o "se omite" y su motivo;
+  - columnas tolerantes, incluida la planilla de la v1 (D48); coincidencia por RUT;
+  - confirmar guarda las filas válidas aunque otras fallen, con el resumen "N creados, M actualizados…";
+  - el archivo nunca se guarda: subida solo en memoria (D49) y confirmación con un token cifrado (D47);
+  - un evento `estudiantes_importados` por carga, con conteos y UUID.
+- **Importación de la v1** con el comando `importar_v1` (D50, D51): salas, docentes, talleres con bloques,
+  estudiantes, inscripciones, clases, asistencia, bitácoras y planificaciones; en prueba salvo `--aplicar`; evento
+  `importacion_v1`.
+
+**Verificado**
+- **399 pruebas** pytest (54 nuevas), con archivos maliciosos (macros, bomba ZIP, corrupto, más de 2 MB o de
+  2.000 filas), token alterado, vencido o ajeno, y una base con el esquema real de la v1.
+- **Mutación:** las 11 mutaciones fallan al menos una prueba:
+  - sin revisar macros;
+  - sin límite de descompresión;
+  - subida sin límite;
+  - manejadores de subida de Django en vez del propio;
+  - token sin atar o sin vencimiento;
+  - homónimo sin RUT creado igual;
+  - confirmar sin revalidar;
+  - prueba v1 que guarda;
+  - v1 en un año con talleres;
+  - v1 sin validar RUT.
+- ruff, bandit (sin excepciones: las consultas al SQLite son constantes), pip-audit, detect-secrets, migraciones y
+  `check --deploy` en verde.
+- **Navegador real** (Edge + Playwright): 14 de 14 checks y 0 violaciones de CSP en la primera corrida:
+  - plantilla descargada, llenada y subida: 3 se crean, 1 se actualiza (se le agrega el RUT), 3 se omiten con su
+    motivo;
+  - al confirmar, el resumen; subirla de nuevo no duplica;
+  - `.csv`, un `.xlsx` falso y uno de más de 2 MB rechazados con su mensaje, sin temporales en disco;
+  - el docente recibe 403.
+- **Importación real:** una base generada con el `seed.py` del tag `v1-flask` (24 estudiantes, 4 talleres, 162
+  clases, 1.297 asistencias, 36 planificaciones) importada a un colegio de prueba. Los reportes muestran el mismo
+  83 % de asistencia que da la v1, con los mismos porcentajes por taller. Los 24 RUT del seed tienen dígito
+  verificador inventado: quedan sin RUT y el resumen lo informa.
+- Capturas `39`–`42` en `build/capturas/`.
+
+**Pendiente**
+- Derechos de titulares y ciclo de vida (spec 008).
+
 ## 2026-12-09 — Spec 006 (v2): Reportes y exportes ✅
 
 Spec: [`specs/006-reportes-exportes/`](../specs/006-reportes-exportes/spec.md). Aplica el §6 (exportes) y el §8

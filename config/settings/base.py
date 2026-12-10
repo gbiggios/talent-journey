@@ -53,7 +53,12 @@ INSTALLED_APPS = [
     "talent.auditoria",
     "talent.catalogos",
     "talent.clases",
+    "talent.importacion",
 ]
+
+# Subidas (plan §6, spec 007 R3): todo archivo queda en memoria y nunca en disco; sobre el límite se descarta.
+FILE_UPLOAD_HANDLERS = ["talent.core.subidas.SubidaEnMemoria"]
+SUBIDA_MAX_BYTES = 2 * 1024 * 1024
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

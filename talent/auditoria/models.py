@@ -91,6 +91,8 @@ class Evento(models.Model):
         BITACORA_GUARDADA = "bitacora_guardada", "Bitácora guardada"
         BITACORA_BORRADA = "bitacora_borrada", "Bitácora borrada"
         EXPORTE_DESCARGADO = "exporte_descargado", "Exporte descargado"
+        ESTUDIANTES_IMPORTADOS = "estudiantes_importados", "Estudiantes cargados desde Excel"
+        IMPORTACION_V1 = "importacion_v1", "Importación desde la v1"
 
     class Resultado(models.TextChoices):
         OK = "ok", "Correcto"
