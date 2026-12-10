@@ -13,7 +13,9 @@ BASE=talent_restaurada
 
 runuser -u postgres -- dropdb --if-exists "$BASE"
 runuser -u postgres -- createdb "$BASE"
-age -d -i /dev/stdin "$RESPALDO" | runuser -u postgres -- pg_restore --no-owner --no-privileges -d "$BASE"
+LLAVE="$(cat)"  # la llave privada llega por stdin y solo vive en memoria
+age -d -i <(printf '%s\n' "$LLAVE") "$RESPALDO" | runuser -u postgres -- pg_restore --no-owner --no-privileges -d "$BASE"
+unset LLAVE
 # Conteo real de cada tabla (mismo formato que contar_tablas.sh en el piloto).
 runuser -u postgres -- psql -d "$BASE" -At <<'SQL'
 SELECT format('SELECT %L || '' '' || count(*) FROM %I;', tablename, tablename)

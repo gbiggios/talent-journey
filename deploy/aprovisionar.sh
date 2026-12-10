@@ -42,6 +42,9 @@ if [ ! -x /usr/local/bin/mailpit ]; then
     | tar -xz -C /usr/local/bin mailpit
 fi
 
+# Hora de Chile: los temporizadores y los nombres de los respaldos usan la hora local.
+ln -sf /usr/share/zoneinfo/America/Santiago /etc/localtime && echo America/Santiago > /etc/timezone
+
 echo "== Usuario y carpetas"
 id talent >/dev/null 2>&1 || useradd --system --home /opt/talent --shell /usr/sbin/nologin talent
 install -d -o talent -g talent -m 750 /opt/talent
